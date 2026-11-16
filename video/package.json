@@ -1,0 +1,43 @@
+{
+  "name": "simplespread-video",
+  "version": "1.0.0",
+  "description": "My Remotion video",
+  "repository": {},
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "private": true,
+  "dependencies": {
+    "@remotion/cli": "4.0.539",
+    "@remotion/google-fonts": "4.0.539",
+    "@remotion/media": "4.0.539",
+    "@remotion/transitions": "4.0.539",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.539"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.539",
+    "@types/react": "19.2.7",
+    "@types/web": "0.0.166",
+    "eslint": "10.12.0",
+    "prettier": "3.8.1",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "upgrade": "remotion upgrade",
+    "lint": "eslint src && tsc",
+    "render:16x9": "remotion render Ad-16x9 out/raw-16x9.mp4 && ffmpeg -y -loglevel error -i out/raw-16x9.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 192k out/simplespread-16x9.mp4",
+    "render:9x16": "remotion render Ad-9x16 out/raw-9x16.mp4 && ffmpeg -y -loglevel error -i out/raw-9x16.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 192k out/simplespread-9x16.mp4",
+    "render": "npm run render:16x9 && npm run render:9x16",
+    "render:ai-16x9": "remotion render AI-Commission-16x9 out/raw-ai-16x9.mp4 && ffmpeg -y -loglevel error -i out/raw-ai-16x9.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 192k out/simplespread-ai-commission-16x9.mp4 && rm out/raw-ai-16x9.mp4",
+    "render:pivot-16x9": "remotion render AI-Pivot-16x9 out/raw-pivot-16x9.mp4 && ffmpeg -y -loglevel error -i out/raw-pivot-16x9.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 192k out/simplespread-ai-pivot-16x9.mp4 && rm out/raw-pivot-16x9.mp4",
+    "render:demo-16x9": "remotion render Real-Demo-16x9 out/raw-demo-16x9.mp4 && ffmpeg -y -loglevel error -i out/raw-demo-16x9.mp4 -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -c:a aac -b:a 192k out/simplespread-real-demo-16x9.mp4 && rm out/raw-demo-16x9.mp4"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}
