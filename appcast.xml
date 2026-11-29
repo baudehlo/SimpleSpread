@@ -6,6 +6,14 @@
     <description>Software updates for SimpleSpread.</description>
     <language>en</language>
     <item>
+      <title>Version 2.5.0</title>
+      <sparkle:version>2.5.0</sparkle:version>
+      <sparkle:shortVersionString>2.5.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <pubDate>Sun, 29 Nov 2026 14:56:13 +0000</pubDate>
+      <enclosure url="https://github.com/baudehlo/SimpleSpread/releases/download/v2.5.0/SimpleSpread-v2.5.0.dmg" type="application/octet-stream" sparkle:edSignature="BJDnsoxIl5Kp0lSmAln6Kssd+Bklcz3bsQqzyFiYYWXLuiGHwEt3GJrpvQeMkjaamQRXG1+FNgf0ZoaSe22HBg==" length="4419166" />
+    </item>
+    <item>
       <title>Version 2.4.1</title>
       <sparkle:version>2.4.1</sparkle:version>
       <sparkle:shortVersionString>2.4.1</sparkle:shortVersionString>
