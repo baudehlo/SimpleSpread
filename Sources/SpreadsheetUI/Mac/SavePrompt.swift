@@ -279,7 +279,8 @@ final class DocumentWindowDelegate: NSObject, NSWindowDelegate {
 }
 
 /// Invisible view that finds its NSWindow, installs DocumentWindowDelegate,
-/// and mirrors isModified into the close button's "edited" dot.
+/// mirrors isModified into the close button's "edited" dot, and fileURL into
+/// the title-bar proxy icon.
 struct DocumentWindowHook: NSViewRepresentable {
     @ObservedObject var document: SpreadsheetDocument
 
@@ -307,6 +308,12 @@ struct DocumentWindowHook: NSViewRepresentable {
                 window.delegate = proxy
             }
             window.isDocumentEdited = document.isModified
+            // Title-bar proxy icon: drag it to Finder/Mail, Cmd-click for the
+            // folder path. nil (Untitled) shows no icon. install() runs on
+            // every document change, so only touch it when the file changes.
+            if window.representedURL != document.fileURL {
+                window.representedURL = document.fileURL
+            }
             // Documents are not reopened at launch, so a restored window would
             // only be an empty sheet. After a crash or a forced quit macOS
             // restored every window (once 255 of them); never restore.
