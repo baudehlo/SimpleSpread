@@ -65,8 +65,12 @@ extension SpreadsheetDocument {
     /// make a finished table in one step); what it throws is the notice.
     @discardableResult
     public func insertPivotTable(source: CellRange, destination: PivotDestination = .newSheet,
-                                 actionName: String = String(localized: "Insert PivotTable", bundle: .module),
+                                 actionName: String? = nil,
                                  configure: ((inout PivotDefinition, PivotCacheData) throws -> Void)? = nil) -> Bool {
+        // Bundle.module is internal to the SwiftPM-generated accessor and
+        // cannot be referenced from a default argument value of a public
+        // function, so resolve the default inside the body instead.
+        let actionName = actionName ?? String(localized: "Insert PivotTable", bundle: .module)
         guard !refuseIfReadOnly() else { return false }
         let sourceSheetID = activeSheetID
         // Everything that can fail or be refused happens before the workbook
@@ -173,7 +177,11 @@ extension SpreadsheetDocument {
 
     /// Remove a pivot table and clear its cells, as one undoable step (what
     /// selecting all of it and pressing Delete does).
-    public func deletePivotTable(_ index: Int, actionName: String = String(localized: "Delete PivotTable", bundle: .module)) {
+    public func deletePivotTable(_ index: Int, actionName: String? = nil) {
+        // Bundle.module is internal to the SwiftPM-generated accessor and
+        // cannot be referenced from a default argument value of a public
+        // function, so resolve the default inside the body instead.
+        let actionName = actionName ?? String(localized: "Delete PivotTable", bundle: .module)
         guard !refuseIfReadOnly() else { return }
         guard workbook.pivotTables.indices.contains(index) else { return }
         let before = takeSnapshot()

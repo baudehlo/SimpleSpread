@@ -125,7 +125,11 @@ extension SpreadsheetDocument {
 
     /// Change a chart's settings. Steps changing the same thing one after
     /// another (dragging through colours) undo together.
-    public func updateChart(_ id: String, to settings: ChartSettings, actionName: String = String(localized: "Change Chart", bundle: .module)) {
+    public func updateChart(_ id: String, to settings: ChartSettings, actionName: String? = nil) {
+        // Bundle.module is internal to the SwiftPM-generated accessor and
+        // cannot be referenced from a default argument value of a public
+        // function, so resolve the default inside the body instead.
+        let actionName = actionName ?? String(localized: "Change Chart", bundle: .module)
         guard let chart = activeCharts.first(where: { $0.id == id }), let old = chart.settings, old != settings else { return }
         let field = Self.changedField(old, settings)
         let now = Date()
