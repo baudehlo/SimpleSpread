@@ -47,7 +47,7 @@ final class GridView: UIScrollView {
         installGestures()
         Self.all.add(self)
         accessibilityIdentifier = "grid"
-        accessibilityLabel = "Spreadsheet"
+        accessibilityLabel = String(localized: "Spreadsheet", bundle: .module)
         accessibilityTraits = [.allowsDirectInteraction]
         registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (grid: GridView, _: UITraitCollection) in
             grid.canvas.setNeedsDisplay()
@@ -479,7 +479,7 @@ extension GridView {
     override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
         get {
             controller.visibleChartsForAccessibility.map { item in
-                UIAccessibilityCustomAction(name: "Select " + item.label) { [weak self] _ in
+                UIAccessibilityCustomAction(name: String(localized: "Select \(item.label)", bundle: .module)) { [weak self] _ in
                     guard let self, let document = self.document else { return false }
                     document.selectChart(item.id)
                     self.controller.stateChanged()
@@ -666,21 +666,21 @@ extension GridView: UIContextMenuInteractionDelegate {
                 c.stateChanged()
             }
         }
-        var clipboard = [Item(title: "Cut") { [weak c] in c?.cut() },
-                         Item(title: "Copy") { [weak c] in c?.copy() }]
+        var clipboard = [Item(title: String(localized: "Cut", bundle: .module)) { [weak c] in c?.cut() },
+                         Item(title: String(localized: "Copy", bundle: .module)) { [weak c] in c?.copy() }]
         if SpreadsheetDocument.pasteboardHasContent {
-            clipboard.append(Item(title: "Paste") { [weak c] in c?.paste() })
+            clipboard.append(Item(title: String(localized: "Paste", bundle: .module)) { [weak c] in c?.paste() })
         }
         let link = c.document.flatMap { c.hyperlink(in: $0.selection.activeCell) }
         return (link.map { [c.linkMenuItems(for: $0)] } ?? []) + [
             clipboard,
-            [doc("Fill Down") { $0.fillDown() },
-             doc("Fill Right") { $0.fillRight() },
-             doc("Clear Contents") { $0.clearSelectionContents() }],
-            [doc("Insert Rows Above") { $0.insertRows(at: $0.selection.range.start.row, count: $0.selection.range.rowCount) },
-             doc("Insert Columns Left") { $0.insertColumns(at: $0.selection.range.start.column, count: $0.selection.range.columnCount) },
-             doc("Delete Rows", destructive: true) { $0.deleteRows(at: $0.selection.range.start.row, count: $0.selection.range.rowCount) },
-             doc("Delete Columns", destructive: true) { $0.deleteColumns(at: $0.selection.range.start.column, count: $0.selection.range.columnCount) }],
+            [doc(String(localized: "Fill Down", bundle: .module)) { $0.fillDown() },
+             doc(String(localized: "Fill Right", bundle: .module)) { $0.fillRight() },
+             doc(String(localized: "Clear Contents", bundle: .module)) { $0.clearSelectionContents() }],
+            [doc(String(localized: "Insert Rows Above", bundle: .module)) { $0.insertRows(at: $0.selection.range.start.row, count: $0.selection.range.rowCount) },
+             doc(String(localized: "Insert Columns Left", bundle: .module)) { $0.insertColumns(at: $0.selection.range.start.column, count: $0.selection.range.columnCount) },
+             doc(String(localized: "Delete Rows", bundle: .module), destructive: true) { $0.deleteRows(at: $0.selection.range.start.row, count: $0.selection.range.rowCount) },
+             doc(String(localized: "Delete Columns", bundle: .module), destructive: true) { $0.deleteColumns(at: $0.selection.range.start.column, count: $0.selection.range.columnCount) }],
         ]
     }
 }
@@ -688,10 +688,10 @@ extension GridView: UIContextMenuInteractionDelegate {
 extension GridView: @preconcurrency UIEditMenuInteractionDelegate {
     func editMenuInteraction(_ interaction: UIEditMenuInteraction, menuFor configuration: UIEditMenuConfiguration,
                              suggestedActions: [UIMenuElement]) -> UIMenu? {
-        let edit = UIAction(title: "Edit") { [weak self] _ in
+        let edit = UIAction(title: String(localized: "Edit", bundle: .module)) { [weak self] _ in
             self?.controller.beginEditing(mode: .edit, initialText: nil)
         }
-        let fillDown = UIAction(title: "Fill Down") { [weak self] _ in
+        let fillDown = UIAction(title: String(localized: "Fill Down", bundle: .module)) { [weak self] _ in
             self?.document?.fillDown()
             self?.controller.stateChanged()
         }

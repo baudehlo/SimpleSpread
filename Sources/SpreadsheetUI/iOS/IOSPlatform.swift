@@ -8,7 +8,7 @@ enum Alerts {
     /// An alert with an OK button, over whatever is in front.
     static func show(_ message: String, detail: String) {
         let alert = UIAlertController(title: message, message: detail.isEmpty ? nil : detail, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        alert.addAction(UIAlertAction(title: String(localized: "OK", bundle: .module), style: .default))
         present(alert)
     }
 
@@ -19,7 +19,7 @@ enum Alerts {
         document.confirmLater = { message, detail, button, proceed in
             let alert = UIAlertController(title: message, message: detail.isEmpty ? nil : detail,
                                           preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+            alert.addAction(UIAlertAction(title: String(localized: "Cancel", bundle: .module), style: .cancel))
             alert.addAction(UIAlertAction(title: button, style: .destructive) { _ in proceed() })
             present(alert)
         }

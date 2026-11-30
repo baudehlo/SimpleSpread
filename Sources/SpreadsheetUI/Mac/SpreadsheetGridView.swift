@@ -347,7 +347,7 @@ final class SpreadsheetGridView: NSView, NSTextFieldDelegate {
 extension SpreadsheetGridView {
     override func isAccessibilityElement() -> Bool { true }
     override func accessibilityRole() -> NSAccessibility.Role? { .group }
-    override func accessibilityLabel() -> String? { "Spreadsheet" }
+    override func accessibilityLabel() -> String? { String(localized: "Spreadsheet", bundle: .module) }
     /// The selected cell and what it shows ("B3, 84").
     override func accessibilityValue() -> Any? { controller.accessibilitySummary }
 
