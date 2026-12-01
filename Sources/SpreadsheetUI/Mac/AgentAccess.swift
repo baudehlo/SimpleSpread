@@ -266,6 +266,8 @@ private struct CopyableField: View {
 struct AppSettingsView: View {
     var body: some View {
         TabView {
+            GeneralSettingsView()
+                .tabItem { Label("General", systemImage: "gearshape") }
             AgentSettingsView()
                 .tabItem { Label("Agents", systemImage: "sparkles") }
         }

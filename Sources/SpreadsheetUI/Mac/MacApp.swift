@@ -149,7 +149,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // the headless hooks, which may run beside the real app).
         let env = ProcessInfo.processInfo.environment
         if env["SIMPLESPREAD_SCREENSHOT"] == nil, env["SIMPLESPREAD_OPEN"] == nil {
-            MainActor.assumeIsolated { AgentAccess.shared.startIfEnabled() }
+            MainActor.assumeIsolated {
+                AgentAccess.shared.startIfEnabled()
+                // The files open at the last quit (after an update, or with
+                // the Settings ▸ General preference on).
+                ReopenDocuments.shared.reopenSavedDocuments()
+            }
         }
         // Running as a bare SwiftPM binary (no bundle): become a regular app.
         NSApp.setActivationPolicy(.regular)
@@ -219,6 +224,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        let env = ProcessInfo.processInfo.environment
+        if env["SIMPLESPREAD_SCREENSHOT"] == nil, env["SIMPLESPREAD_OPEN"] == nil {
+            // Before the scopes go: bookmarks need access to their files.
+            MainActor.assumeIsolated { ReopenDocuments.shared.saveOpenDocuments() }
+        }
         // Relinquish security-scoped resources opened via Open Recent.
         MainActor.assumeIsolated { RecentFilesManager.shared.releaseAllScopes() }
     }

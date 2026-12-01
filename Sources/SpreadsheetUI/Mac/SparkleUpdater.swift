@@ -15,6 +15,8 @@ public final class SparkleUpdater: ObservableObject {
     public static let shared = SparkleUpdater()
 
     private let controller: SPUStandardUpdaterController
+    /// Held strongly: the controller keeps only a weak reference.
+    private let delegate = UpdaterDelegate()
     /// False in unbundled/dev/CI runs where Sparkle has no feed configured;
     /// the updater is never started there, so it can't block on a modal error.
     private let isConfigured: Bool
@@ -32,7 +34,7 @@ public final class SparkleUpdater: ObservableObject {
             .isEmpty == false
         controller = SPUStandardUpdaterController(
             startingUpdater: isConfigured,
-            updaterDelegate: nil,
+            updaterDelegate: delegate,
             userDriverDelegate: nil)
         if isConfigured {
             controller.updater.publisher(for: \.canCheckForUpdates)
@@ -52,6 +54,14 @@ public final class SparkleUpdater: ObservableObject {
     public var automaticallyChecksForUpdates: Bool {
         get { controller.updater.automaticallyChecksForUpdates }
         set { controller.updater.automaticallyChecksForUpdates = newValue }
+    }
+}
+
+/// Install and Relaunch: the files open now open again after the relaunch,
+/// whatever the Settings ▸ General preference says.
+private final class UpdaterDelegate: NSObject, SPUUpdaterDelegate {
+    func updaterWillRelaunchApplication(_ updater: SPUUpdater) {
+        MainActor.assumeIsolated { ReopenDocuments.shared.noteUpdateRelaunch() }
     }
 }
 #endif
