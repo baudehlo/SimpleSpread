@@ -849,7 +849,9 @@ final class GridController {
         if let unsupported = chart.unsupported {
             parts.append(unsupported.lowercased())
         } else if let kind = chart.kind {
-            parts.append(Self.chartKindName(kind))
+            // VoiceOver reads the kind lowercased ("column chart"), matching
+            // the format this description documents; the Chart panel keeps Title Case.
+            parts.append(Self.chartKindName(kind).lowercased())
             parts.append(chart.series.count == 1 ? String(localized: "1 series", bundle: .module) : String(localized: "\(chart.series.count) series", bundle: .module))
         }
         if let range = chart.settings?.dataRange(in: document.workbook) {
