@@ -80,7 +80,7 @@ final class BrowserModel: ObservableObject {
                 if let revealed {
                     self?.open(revealed)
                 } else {
-                    Alerts.show("Can’t open “\(url.lastPathComponent)”", detail: error?.localizedDescription ?? "")
+                    Alerts.show(String(localized: "Can’t open “\(url.lastPathComponent)”", bundle: .module), detail: error?.localizedDescription ?? "")
                 }
             }
         }
@@ -110,7 +110,7 @@ final class BrowserModel: ObservableObject {
         // through security-scoped access, held while the file is open.
         file.scopedAccess = url.startAccessingSecurityScopedResource()
         let progress = TaskProgress(fileName: url.lastPathComponent, title: LoadPhase.reading.title)
-        let session = ProgressSession(progress: progress, panelTitle: "Opening \(url.lastPathComponent)", window: nil)
+        let session = ProgressSession(progress: progress, panelTitle: String(localized: "Opening \(url.lastPathComponent)", bundle: .module), window: nil)
         progress.cancel = {
             file.cancellation.cancel()
             session.finish()
@@ -138,7 +138,7 @@ final class BrowserModel: ObservableObject {
                 guard ok, let document = file.takeDocument() else {
                     documentLog.error("open failed: \(file.lastError?.localizedDescription ?? "?", privacy: .public)")
                     if !(file.lastError is CancellationError) {
-                        Alerts.show("Could not open \(url.lastPathComponent)",
+                        Alerts.show(String(localized: "Could not open \(url.lastPathComponent)", bundle: .module),
                                     detail: file.lastError?.localizedDescription ?? "")
                     }
                     return
@@ -168,7 +168,7 @@ final class BrowserModel: ObservableObject {
             let metadata = document.isLegacyImport
                 ? LegacyImportMetadata(unsupportedContent: document.unsupportedContent) : nil
             BackgroundFileTask.run(
-                title: "Converting…", panelTitle: "Opening \(url.lastPathComponent)", fileName: name, window: nil,
+                title: String(localized: "Converting…", bundle: .module), panelTitle: String(localized: "Opening \(url.lastPathComponent)", bundle: .module), fileName: name, window: nil,
                 work: { progress, shouldContinue in
                     try SpreadsheetDocument.write(snapshot, to: target, progress: { progress($0) },
                                                   shouldContinue: shouldContinue)
@@ -180,7 +180,7 @@ final class BrowserModel: ObservableObject {
                     case .failure(let error) where error is CancellationError:
                         break
                     case .failure(let error):
-                        Alerts.show("Could not open \(url.lastPathComponent)", detail: error.localizedDescription)
+                        Alerts.show(String(localized: "Could not open \(url.lastPathComponent)", bundle: .module), detail: error.localizedDescription)
                     }
                 })
         }
@@ -203,7 +203,7 @@ final class BrowserModel: ObservableObject {
                     try FileManager.default.moveItem(at: file, to: target)
                     self?.open(target, legacyImport: legacyImport)
                 } catch {
-                    Alerts.show("Could not open \(neighbour.lastPathComponent)", detail: error.localizedDescription)
+                    Alerts.show(String(localized: "Could not open \(neighbour.lastPathComponent)", bundle: .module), detail: error.localizedDescription)
                 }
             }
         }
@@ -281,7 +281,7 @@ struct DocumentBrowser: UIViewControllerRepresentable {
         let browser = UIDocumentBrowserViewController(forOpening: BrowserModel.openableTypes)
         browser.allowsDocumentCreation = true
         browser.allowsPickingMultipleItems = false
-        browser.localizedCreateDocumentActionTitle = "New Spreadsheet"
+        browser.localizedCreateDocumentActionTitle = String(localized: "New Spreadsheet", bundle: .module)
         browser.delegate = context.coordinator
         DispatchQueue.main.async { model.attach(browser) }
         return browser
@@ -316,7 +316,7 @@ struct DocumentBrowser: UIViewControllerRepresentable {
                 importHandler(try BrowserModel.makeBlankFile(), .copy)
             } catch {
                 importHandler(nil, .none)
-                Alerts.show("Couldn’t create a spreadsheet", detail: error.localizedDescription)
+                Alerts.show(String(localized: "Couldn’t create a spreadsheet", bundle: .module), detail: error.localizedDescription)
             }
         }
 
@@ -356,7 +356,7 @@ struct DocumentBrowser: UIViewControllerRepresentable {
                 try SpreadsheetDocument().save(to: target)
                 model.open(target)
             } catch {
-                Alerts.show("Couldn’t create a spreadsheet", detail: error.localizedDescription)
+                Alerts.show(String(localized: "Couldn’t create a spreadsheet", bundle: .module), detail: error.localizedDescription)
             }
         }
     }
@@ -397,17 +397,17 @@ final class OpenFile: ObservableObject, Identifiable {
         guard document.isModified, savingLosesContent, !askedAboutLoss else { return }
         askedAboutLoss = true
         let alert = UIAlertController(
-            title: "“\(displayName)” has content SimpleSpread can’t save",
-            message: "Saving your changes will remove its \(DocumentSaving.list(document.unsupportedContent)). "
-                + "Save them to a copy to keep the original as it is. Until you choose, nothing is saved.",
+            title: String(localized: "“\(displayName)” has content SimpleSpread can’t save", bundle: .module),
+            message: String(localized: "Saving your changes will remove its \(DocumentSaving.list(document.unsupportedContent)). ", bundle: .module)
+                + String(localized: "Save them to a copy to keep the original as it is. Until you choose, nothing is saved.", bundle: .module),
             preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Save a Copy…", style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: String(localized: "Save a Copy…", bundle: .module), style: .default) { [weak self] _ in
             self?.saveCopy(switching: true)
         })
-        alert.addAction(UIAlertAction(title: "Save Changes Anyway", style: .destructive) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: String(localized: "Save Changes Anyway", bundle: .module), style: .destructive) { [weak self] _ in
             self?.acceptLoss()
         })
-        alert.addAction(UIAlertAction(title: "Not Now", style: .cancel))
+        alert.addAction(UIAlertAction(title: String(localized: "Not Now", bundle: .module), style: .cancel))
         Alerts.present(alert)
     }
 
@@ -436,7 +436,7 @@ final class OpenFile: ObservableObject, Identifiable {
         file.refreshSaveState()
         file.save(to: file.fileURL, for: .forOverwriting) { ok in
             if !ok {
-                Alerts.show("Could not save", detail: self.file.lastError?.localizedDescription ?? "")
+                Alerts.show(String(localized: "Could not save", bundle: .module), detail: self.file.lastError?.localizedDescription ?? "")
             }
         }
     }
@@ -449,20 +449,20 @@ final class OpenFile: ObservableObject, Identifiable {
         file.refreshSaveState()
         if document.isModified, savingLosesContent {
             let alert = UIAlertController(
-                title: "Save the changes to “\(displayName)”?",
-                message: "Saving will remove its \(DocumentSaving.list(document.unsupportedContent)), which SimpleSpread can’t save.",
+                title: String(localized: "Save the changes to “\(displayName)”?", bundle: .module),
+                message: String(localized: "Saving will remove its \(DocumentSaving.list(document.unsupportedContent)), which SimpleSpread can’t save.", bundle: .module),
                 preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "Save a Copy…", style: .default) { [weak self] _ in
+            alert.addAction(UIAlertAction(title: String(localized: "Save a Copy…", bundle: .module), style: .default) { [weak self] _ in
                 self?.saveCopy(switching: false) { saved in if saved { self?.finishClose(completion) } }
             })
-            alert.addAction(UIAlertAction(title: "Save Anyway", style: .destructive) { [weak self] _ in
+            alert.addAction(UIAlertAction(title: String(localized: "Save Anyway", bundle: .module), style: .destructive) { [weak self] _ in
                 self?.acceptLoss()
                 self?.finishClose(completion)
             })
-            alert.addAction(UIAlertAction(title: "Don’t Save", style: .destructive) { [weak self] _ in
+            alert.addAction(UIAlertAction(title: String(localized: "Don’t Save", bundle: .module), style: .destructive) { [weak self] _ in
                 self?.finishClose(completion)
             })
-            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completion(false) })
+            alert.addAction(UIAlertAction(title: String(localized: "Cancel", bundle: .module), style: .cancel) { _ in completion(false) })
             Alerts.present(alert)
             return
         }
@@ -480,7 +480,7 @@ final class OpenFile: ObservableObject, Identifiable {
         file.close { ok in
             MainActor.assumeIsolated {
                 if !ok {
-                    Alerts.show("Could not save “\(self.displayName)”",
+                    Alerts.show(String(localized: "Could not save “\(self.displayName)”", bundle: .module),
                                 detail: self.file.lastError?.localizedDescription ?? "")
                 }
                 finish()
@@ -500,7 +500,7 @@ final class OpenFile: ObservableObject, Identifiable {
         try? FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
         let url = temp.appendingPathComponent(name)
         BackgroundFileTask.run(
-            title: "Saving…", panelTitle: "Saving “\(name)”", fileName: name, window: nil,
+            title: String(localized: "Saving…", bundle: .module), panelTitle: String(localized: "Saving “\(name)”", bundle: .module), fileName: name, window: nil,
             work: { progress, shouldContinue in
                 try SpreadsheetDocument.write(snapshot, to: url, progress: { progress($0) },
                                               shouldContinue: shouldContinue)
@@ -508,7 +508,7 @@ final class OpenFile: ObservableObject, Identifiable {
             completion: { [weak self] result in
                 guard case .success = result else {
                     if case .failure(let error) = result, !(error is CancellationError) {
-                        Alerts.show("Could not save", detail: error.localizedDescription)
+                        Alerts.show(String(localized: "Could not save", bundle: .module), detail: error.localizedDescription)
                     }
                     return completion(false)
                 }
@@ -529,7 +529,7 @@ final class OpenFile: ObservableObject, Identifiable {
         DocumentPicker.pick([.commaSeparatedText, .tabSeparatedText, .plainText]) { [weak self] url in
             guard let self, let url else { return }
             BackgroundCSV.importSheet(into: self.document, from: url, in: nil) { error in
-                Alerts.show("Could not import CSV", detail: error.localizedDescription)
+                Alerts.show(String(localized: "Could not import CSV", bundle: .module), detail: error.localizedDescription)
             }
         }
     }
@@ -544,7 +544,7 @@ final class OpenFile: ObservableObject, Identifiable {
         BackgroundCSV.exportActiveSheet(of: document, to: url, in: nil, done: {
             DocumentPicker.export(url) { _ in }
         }, failed: { error in
-            Alerts.show("Could not export CSV", detail: error.localizedDescription)
+            Alerts.show(String(localized: "Could not export CSV", bundle: .module), detail: error.localizedDescription)
         })
     }
 }

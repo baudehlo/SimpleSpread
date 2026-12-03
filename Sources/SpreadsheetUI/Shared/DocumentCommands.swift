@@ -1,3 +1,4 @@
+import Foundation
 import SpreadsheetCore
 import SpreadsheetFiles
 import SwiftUI
@@ -40,7 +41,7 @@ struct DocumentCommand: Identifiable {
          _ run: @escaping (SpreadsheetDocument) -> Void) {
         self.menu = menu
         self.section = section
-        self.title = { _ in title }
+        self.title = { _ in Bundle.module.localizedString(forKey: title, value: title, table: nil) }
         name = title
         id = [menu, submenu ?? "", title].joined(separator: "/")
         self.submenu = submenu
@@ -57,7 +58,8 @@ struct DocumentCommand: Identifiable {
          _ run: @escaping (SpreadsheetDocument) -> Void) {
         self.menu = menu
         self.section = section
-        title = dynamicTitle
+        let baseTitle = dynamicTitle
+        title = { document in Bundle.module.localizedString(forKey: baseTitle(document), value: baseTitle(document), table: nil) }
         name = dynamicTitle(nil)
         id = [menu, "", name].joined(separator: "/")
         self.shortcut = shortcut
@@ -188,7 +190,7 @@ struct DocumentCommandItems: View {
             ForEach(Array(items.enumerated()), id: \.element.id) { index, command in
                 if let submenu = command.submenu {
                     if items.firstIndex(where: { $0.submenu == submenu }) == index {
-                        Menu(submenu) {
+                        Menu(Bundle.module.localizedString(forKey: submenu, value: submenu, table: nil)) {
                             ForEach(items.filter { $0.submenu == submenu }) { item in button(item) }
                         }
                         .disabled(document == nil)

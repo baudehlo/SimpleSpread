@@ -65,6 +65,11 @@ extension SpreadsheetDocument {
 
 extension StructuralChange {
     var actionName: String {
-        "\(isInsert ? "Insert" : "Delete") \(axisIsRow ? "Rows" : "Columns")"
+        if isInsert {
+            return axisIsRow ? String(localized: "Insert Rows", bundle: .module)
+                : String(localized: "Insert Columns", bundle: .module)
+        }
+        return axisIsRow ? String(localized: "Delete Rows", bundle: .module)
+            : String(localized: "Delete Columns", bundle: .module)
     }
 }

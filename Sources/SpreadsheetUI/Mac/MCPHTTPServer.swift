@@ -128,7 +128,9 @@ public final class MCPHTTPServer: @unchecked Sendable {
 
     static func describe(_ error: NWError, port: UInt16) -> String {
         if case .posix(let code) = error, code == .EADDRINUSE {
-            return "Port \(port) is in use by another app. Choose another port."
+            // String(port): %@ keeps the key independent of the integer
+            // format specifier Swift would pick for UInt16.
+            return String(localized: "Port \(String(port)) is in use by another app. Choose another port.", bundle: .module)
         }
         return error.localizedDescription
     }

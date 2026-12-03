@@ -50,7 +50,7 @@ struct PivotFieldsPanel: View {
         guard let table else { return "" }
         guard table.sheetID != document.activeSheetID,
               let sheet = document.workbook.sheet(withID: table.sheetID) else { return table.name }
-        return "\(table.name) on \(sheet.name)"
+        return String(localized: "\(table.name) on \(sheet.name)", bundle: .module)
     }
 
     private var header: some View {
@@ -105,11 +105,11 @@ struct PivotFieldsPanel: View {
                 default: return false
                 }
             }
-            document.editPivot(index, actionName: "Add Field") { d, c in
+            document.editPivot(index, actionName: String(localized: "Add Field", bundle: .module)) { d, c in
                 d.place(field: f, in: numeric ? .values : .rows, cache: c)
             }
         } else {
-            document.editPivot(index, actionName: "Remove Field") { d, _ in
+            document.editPivot(index, actionName: String(localized: "Remove Field", bundle: .module)) { d, _ in
                 d.removeFromAxes(f)
                 while let i = d.dataFields.firstIndex(where: { $0.field == f }) { d.removeDataField(at: i) }
             }
@@ -221,7 +221,7 @@ struct PivotFieldsPanel: View {
             Menu("Move To") {
                 ForEach([PivotArea.filters, .columns, .rows].filter { $0 != area }, id: \.self) { target in
                     Button(target.rawValue.capitalized) {
-                        document.editPivot(index, actionName: "Move Field") { d, c in d.place(field: f, in: target, cache: c) }
+                        document.editPivot(index, actionName: String(localized: "Move Field", bundle: .module)) { d, c in d.place(field: f, in: target, cache: c) }
                     }
                     .disabled(f == pivotValuesFieldIndex && target == .filters)
                 }
@@ -232,7 +232,7 @@ struct PivotFieldsPanel: View {
             Menu("Summarize Values By") {
                 ForEach(PivotSubtotal.allCases, id: \.self) { fn in
                     Button(Self.functionName(fn)) {
-                        document.editPivot(index, actionName: "Summarize Values") { d, c in
+                        document.editPivot(index, actionName: String(localized: "Summarize Values", bundle: .module)) { d, c in
                             d.setSubtotal(fn, forDataField: position, cache: c)
                         }
                     }
@@ -242,7 +242,7 @@ struct PivotFieldsPanel: View {
             Menu("Show Values As") {
                 ForEach([PivotShowDataAs.normal, .percentOfTotal, .percentOfRow, .percentOfCol, .index], id: \.self) { mode in
                     Button(Self.showAsName(mode)) {
-                        document.editPivot(index, actionName: "Show Values As") { d, _ in
+                        document.editPivot(index, actionName: String(localized: "Show Values As", bundle: .module)) { d, _ in
                             d.setShowDataAs(mode, forDataField: position)
                         }
                     }
@@ -256,7 +256,7 @@ struct PivotFieldsPanel: View {
                 Menu(Self.showAsName(.runTotal)) {
                     ForEach((d.rowFields + d.columnFields).filter { $0 >= 0 }, id: \.self) { base in
                         Button(d.fields[base].name ?? cache.fields[base].name) {
-                            document.editPivot(index, actionName: "Show Values As") { d, _ in
+                            document.editPivot(index, actionName: String(localized: "Show Values As", bundle: .module)) { d, _ in
                                 d.setShowDataAs(.runTotal, forDataField: position, baseField: base, baseItem: 0)
                             }
                         }
@@ -270,28 +270,28 @@ struct PivotFieldsPanel: View {
         } else if f >= 0 {
             Button("Filter Items…") { filterField = f }
             Menu("Sort") {
-                Button("Ascending") { document.editPivot(index, actionName: "Sort") { d, c in d.setSort(.ascending, field: f, cache: c) } }
-                Button("Descending") { document.editPivot(index, actionName: "Sort") { d, c in d.setSort(.descending, field: f, cache: c) } }
-                Button("Manual (keep order)") { document.editPivot(index, actionName: "Sort") { d, c in d.setSort(.manual, field: f, cache: c) } }
+                Button("Ascending") { document.editPivot(index, actionName: String(localized: "Sort", bundle: .module)) { d, c in d.setSort(.ascending, field: f, cache: c) } }
+                Button("Descending") { document.editPivot(index, actionName: String(localized: "Sort", bundle: .module)) { d, c in d.setSort(.descending, field: f, cache: c) } }
+                Button("Manual (keep order)") { document.editPivot(index, actionName: String(localized: "Sort", bundle: .module)) { d, c in d.setSort(.manual, field: f, cache: c) } }
             }
             groupMenu(field: f, cache)
             Toggle("Show Items With No Data", isOn: Binding(
                 get: { d.fields[f].showAll },
-                set: { on in document.editPivot(index, actionName: "Show Items") { d, _ in d.fields[f].showAll = on } }))
+                set: { on in document.editPivot(index, actionName: String(localized: "Show Items", bundle: .module)) { d, _ in d.fields[f].showAll = on } }))
             if area == .rows {
                 Toggle("Blank Line After Each Item", isOn: Binding(
                     get: { d.fields[f].insertBlankRow },
-                    set: { on in document.editPivot(index, actionName: "Blank Lines") { d, _ in d.fields[f].insertBlankRow = on } }))
+                    set: { on in document.editPivot(index, actionName: String(localized: "Blank Lines", bundle: .module)) { d, _ in d.fields[f].insertBlankRow = on } }))
             }
             if area != .filters {
                 Toggle("Show Subtotals", isOn: Binding(
                     get: { !d.fields[f].subtotals.isEmpty },
-                    set: { on in document.editPivot(index, actionName: "Subtotals") { d, _ in d.setSubtotals(on, field: f) } }))
+                    set: { on in document.editPivot(index, actionName: String(localized: "Subtotals", bundle: .module)) { d, _ in d.setSubtotals(on, field: f) } }))
             }
         }
         Divider()
         Button("Remove") {
-            document.editPivot(index, actionName: "Remove Field") { d, _ in
+            document.editPivot(index, actionName: String(localized: "Remove Field", bundle: .module)) { d, _ in
                 if area == .values { d.removeDataField(at: position) } else { d.removeFromAxes(f) }
             }
         }
@@ -306,7 +306,7 @@ struct PivotFieldsPanel: View {
             // A Years/Quarters level ungroups the date field it came from.
             let base = field.isDatabaseField ? f : (group.base ?? f)
             Button("Ungroup") {
-                document.regroupPivot(index, actionName: "Ungroup") { try $0.ungroupPivotField(table: index, field: base) }
+                document.regroupPivot(index, actionName: String(localized: "Ungroup", bundle: .module)) { try $0.ungroupPivotField(table: index, field: base) }
             }
             .disabled(!cache.fields.indices.contains(base) || !cache.fields[base].isDatabaseField)
         } else if field.isDatabaseField, let kind = Self.groupKind(field) {
@@ -314,7 +314,7 @@ struct PivotFieldsPanel: View {
                 Menu("Group") {
                     ForEach(Self.dateGroupings, id: \.0) { title, levels in
                         Button(title) {
-                            document.regroupPivot(index, actionName: "Group") {
+                            document.regroupPivot(index, actionName: String(localized: "Group", bundle: .module)) {
                                 try $0.groupPivotField(table: index, field: f, byDates: levels)
                             }
                         }
@@ -369,7 +369,7 @@ struct PivotFieldsPanel: View {
     }
 
     private func setBase(_ mode: PivotShowDataAs, _ position: Int, _ base: Int, _ item: Int) {
-        document.editPivot(index, actionName: "Show Values As") { d, _ in
+        document.editPivot(index, actionName: String(localized: "Show Values As", bundle: .module)) { d, _ in
             d.setShowDataAs(mode, forDataField: position, baseField: base, baseItem: item)
         }
     }
@@ -392,16 +392,16 @@ struct PivotFieldsPanel: View {
     private func commitRename(_ position: Int) {
         let name = renameText
         var ok = true
-        document.editPivot(index, actionName: "Rename Field") { d, _ in ok = d.renameDataField(at: position, to: name) }
+        document.editPivot(index, actionName: String(localized: "Rename Field", bundle: .module)) { d, _ in ok = d.renameDataField(at: position, to: name) }
         if !ok {
-            document.notice = DocumentNotice(message: "That name is already used.",
-                                             detail: "Each value field needs its own name.")
+            document.notice = DocumentNotice(message: String(localized: "That name is already used.", bundle: .module),
+                                             detail: String(localized: "Each value field needs its own name.", bundle: .module))
         }
         renamingDataField = nil
     }
 
     private func move(area: PivotArea, from: Int, to: Int, field f: Int, cache: PivotCacheData) {
-        document.editPivot(index, actionName: "Move Field") { d, c in
+        document.editPivot(index, actionName: String(localized: "Move Field", bundle: .module)) { d, c in
             if area == .values { d.moveDataField(from: from, to: to) } else { d.place(field: f, in: area, at: to, cache: c) }
         }
     }
@@ -411,20 +411,20 @@ struct PivotFieldsPanel: View {
         switch item {
         case .field(let f):
             guard !(f == pivotValuesFieldIndex && (area == .filters || area == .values)) else { return false }
-            document.editPivot(index, actionName: "Move Field") { d, c in d.place(field: f, in: area, at: position, cache: c) }
+            document.editPivot(index, actionName: String(localized: "Move Field", bundle: .module)) { d, c in d.place(field: f, in: area, at: position, cache: c) }
         case .dataField(let i):
             guard area == .values else {
                 // Dragging a value field out of Values removes it; onto an
                 // axis, its source field goes there instead.
                 guard let d = definition, d.dataFields.indices.contains(i) else { return false }
                 let f = d.dataFields[i].field
-                document.editPivot(index, actionName: "Move Field") { d, c in
+                document.editPivot(index, actionName: String(localized: "Move Field", bundle: .module)) { d, c in
                     d.removeDataField(at: i)
                     d.place(field: f, in: area, at: position, cache: c)
                 }
                 return true
             }
-            document.editPivot(index, actionName: "Move Field") { d, _ in d.moveDataField(from: i, to: position ?? d.dataFields.count) }
+            document.editPivot(index, actionName: String(localized: "Move Field", bundle: .module)) { d, _ in d.moveDataField(from: i, to: position ?? d.dataFields.count) }
         }
         return true
     }
@@ -435,7 +435,7 @@ struct PivotFieldsPanel: View {
         VStack(alignment: .leading, spacing: 6) {
             Picker("Layout", selection: Binding(
                 get: { d.form ?? .compact },
-                set: { form in document.editPivot(index, actionName: "Report Layout") { d, _ in d.setForm(form) } })) {
+                set: { form in document.editPivot(index, actionName: String(localized: "Report Layout", bundle: .module)) { d, _ in d.setForm(form) } })) {
                 Text("Compact").tag(PivotForm.compact)
                 Text("Outline").tag(PivotForm.outline)
                 Text("Tabular").tag(PivotForm.tabular)
@@ -443,10 +443,10 @@ struct PivotFieldsPanel: View {
             .pickerStyle(.segmented)
             Toggle("Grand totals for rows", isOn: Binding(
                 get: { d.layout.rowGrandTotals },
-                set: { on in document.editPivot(index, actionName: "Grand Totals") { d, _ in d.layout.rowGrandTotals = on } }))
+                set: { on in document.editPivot(index, actionName: String(localized: "Grand Totals", bundle: .module)) { d, _ in d.layout.rowGrandTotals = on } }))
             Toggle("Grand totals for columns", isOn: Binding(
                 get: { d.layout.colGrandTotals },
-                set: { on in document.editPivot(index, actionName: "Grand Totals") { d, _ in d.layout.colGrandTotals = on } }))
+                set: { on in document.editPivot(index, actionName: String(localized: "Grand Totals", bundle: .module)) { d, _ in d.layout.colGrandTotals = on } }))
         }
         .checkboxToggleStyle()
         .font(.callout)
@@ -527,7 +527,7 @@ struct PivotItemFilter: View {
             if let name = item.name { return (p, name) }
             let text: String
             switch values[x] {
-            case .missing: text = "(blank)"
+            case .missing: text = String(localized: "(blank)", bundle: .module)
             case .date(let n): text = NumberFormatEngine.displayString(for: .number(n), format: cache.fields[field].numberFormat)
             default: text = values[x].cellValue.rawDisplayString
             }
@@ -553,7 +553,7 @@ struct PivotItemFilter: View {
                 Spacer()
                 Button("Apply") {
                     let chosen = visible
-                    document.editPivot(index, actionName: "Filter") { d, _ in d.setVisibleItems(field: field, positions: chosen) }
+                    document.editPivot(index, actionName: String(localized: "Filter", bundle: .module)) { d, _ in d.setVisibleItems(field: field, positions: chosen) }
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(visible.isEmpty)
@@ -621,13 +621,13 @@ struct InsertPivotSheet: View {
     private func create() {
         guard let range = CellRange(a1: rangeText.replacingOccurrences(of: "$", with: "").uppercased()
             .trimmingCharacters(in: .whitespaces)), range.rowCount >= 2 else {
-            error = "Enter a range with a heading row and at least one row of data, like A1:D100."
+            error = String(localized: "Enter a range with a heading row and at least one row of data, like A1:D100.", bundle: .module)
             return
         }
         var destination = PivotDestination.newSheet
         if !newSheet {
             guard let cell = CellAddress(a1: cellText.trimmingCharacters(in: .whitespaces).uppercased()) else {
-                error = "Enter a cell such as F3."
+                error = String(localized: "Enter a cell such as F3.", bundle: .module)
                 return
             }
             destination = .existing(sheetID: document.activeSheetID, at: cell)
@@ -719,7 +719,7 @@ struct PivotGroupRanges: View {
     private func group() {
         guard let (s, e, by) = parsed else { return }
         let (lo, hi) = bounds ?? (s, e)
-        document.regroupPivot(index, actionName: "Group") {
+        document.regroupPivot(index, actionName: String(localized: "Group", bundle: .module)) {
             try $0.groupPivotField(table: index, field: field, interval: by,
                                    start: s == lo ? nil : s, end: e == hi ? nil : e)
         }

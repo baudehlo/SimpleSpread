@@ -7,6 +7,7 @@ let appStore = Context.environment["SIMPLESPREAD_APP_STORE"] != nil
 
 let package = Package(
     name: "SimpleSpread",
+    defaultLocalization: "en",
     platforms: [
         .macOS(.v14),
         // The iPad app (iOS/ holds its Xcode project; see docs/IPAD.md).
@@ -35,6 +36,7 @@ let package = Package(
                 dependencies: ["SpreadsheetCore", "SpreadsheetFiles"] + (appStore ? [] : [
                     .product(name: "Sparkle", package: "Sparkle", condition: .when(platforms: [.macOS])),
                 ]),
+                resources: [.process("Resources")],
                 // STORE_LICENSE: the App Store's trial and unlock (AppLicense):
                 // every iPad build, and the Mac App Store build. The open
                 // source Mac build has neither.

@@ -162,9 +162,7 @@ struct AgentSettingsView: View {
         Form {
             Section {
                 Toggle("Allow AI agents to read and edit open spreadsheets", isOn: $access.isEnabled)
-                Text("Agents such as Claude Code connect over MCP and edit the documents in your windows while you watch. "
-                     + "Each change is one step you can undo. Agents can save and close only "
-                     + "documents that won’t lose anything by it.")
+                Text(String(localized: "Agents such as Claude Code connect over MCP and edit the documents in your windows while you watch. Each change is one step you can undo. Agents can save and close only documents that won’t lose anything by it.", bundle: .module))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -180,8 +178,8 @@ struct AgentSettingsView: View {
                         .labelsHidden()
                 }
                 CopyableField(title: "Claude Code", text: access.claudeCodeCommand,
-                              note: "Run this in Terminal, then start Claude Code.")
-                CopyableField(title: "Other MCP clients", text: access.jsonConfig, lines: 9)
+                              note: String(localized: "Run this in Terminal, then start Claude Code.", bundle: .module))
+                CopyableField(title: String(localized: "Other MCP clients", bundle: .module), text: access.jsonConfig, lines: 9)
                 HStack {
                     Text("The token in these lets an agent in. Resetting it disconnects every agent set up with the old one.")
                         .font(.callout)
@@ -205,7 +203,7 @@ struct AgentSettingsView: View {
                 urlCopied = true
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { urlCopied = false }
             } label: {
-                Label(urlCopied ? "Copied \(access.url)" : "Listening at \(access.url)", systemImage: "circle.fill")
+                Label(urlCopied ? String(localized: "Copied \(access.url)", bundle: .module) : String(localized: "Listening at \(access.url)", bundle: .module), systemImage: "circle.fill")
                     .foregroundStyle(.green)
                     .contentShape(Rectangle())
             }

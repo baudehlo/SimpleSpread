@@ -27,19 +27,18 @@ enum DocumentSaving {
     }
 
     static func lossNote(_ document: SpreadsheetDocument, _ items: [String]) -> String {
-        "This copy won’t include the \(list(items)) from “\(document.saveFileName)”, "
-            + "which SimpleSpread can’t save. The original file is not changed."
+        String(localized: "This copy won’t include the \(list(items)) from “\(document.saveFileName)”, which SimpleSpread can’t save. The original file is not changed.", bundle: .module)
     }
 
     /// "a", "a and b", "a, b and c".
     static func list(_ items: [String]) -> String {
         guard items.count > 1 else { return items.first ?? "" }
-        return items.dropLast().joined(separator: ", ") + " and " + items.last!
+        return items.dropLast().joined(separator: ", ") + String(localized: " and ", bundle: .module) + items.last!
     }
 
     /// "Budget.xlsx" -> "Budget copy.xlsx".
     static func copyName(for fileName: String) -> String {
         let base = (fileName as NSString).deletingPathExtension
-        return base + " copy.xlsx"
+        return base + String(localized: " copy.xlsx", bundle: .module)
     }
 }

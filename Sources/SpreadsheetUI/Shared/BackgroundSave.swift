@@ -165,7 +165,7 @@ enum BackgroundSaver {
         // sheet's cells, and freeing those is not free.
         let changeCount = snapshot.changeCount
         job.handle = BackgroundFileTask.run(
-            title: "Saving…", panelTitle: "Saving “\(document.displayName)”", fileName: url.lastPathComponent,
+            title: String(localized: "Saving…", bundle: .module), panelTitle: String(localized: "Saving “\(document.displayName)”", bundle: .module), fileName: url.lastPathComponent,
             window: window,
             work: { progress, shouldContinue in
                 try SpreadsheetDocument.write(snapshot, to: url, progress: { progress($0) },
@@ -211,7 +211,7 @@ enum BackgroundCSV {
                             failed: @escaping (any Error) -> Void) {
         let fileName = url.lastPathComponent
         BackgroundFileTask.run(
-            title: "Reading…", panelTitle: "Importing “\(fileName)”", fileName: fileName, window: window,
+            title: String(localized: "Reading…", bundle: .module), panelTitle: String(localized: "Importing “\(fileName)”", bundle: .module), fileName: fileName, window: window,
             work: { progress, shouldContinue in
                 try SpreadsheetDocument.readCSVSheet(from: url, progress: { progress($0) },
                                                      shouldContinue: shouldContinue)
@@ -236,7 +236,7 @@ enum BackgroundCSV {
                                   failed: @escaping (any Error) -> Void) {
         let snapshot = document.makeCSVExportSnapshot()
         BackgroundFileTask.run(
-            title: "Exporting…", panelTitle: "Exporting “\(url.lastPathComponent)”",
+            title: String(localized: "Exporting…", bundle: .module), panelTitle: String(localized: "Exporting “\(url.lastPathComponent)”", bundle: .module),
             fileName: url.lastPathComponent, window: window, determinate: false,
             work: { _, shouldContinue in
                 try SpreadsheetDocument.writeCSV(of: snapshot, to: url, shouldContinue: shouldContinue)
