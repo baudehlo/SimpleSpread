@@ -11,9 +11,9 @@ public enum AppearanceChoice: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .system: return String(localized: "Use System Setting", bundle: .module)
-        case .light: return String(localized: "Light", bundle: .module)
-        case .dark: return String(localized: "Dark", bundle: .module)
+        case .system: return String(localized: "Use System Setting", bundle: AppResources.bundle)
+        case .light: return String(localized: "Light", bundle: AppResources.bundle)
+        case .dark: return String(localized: "Dark", bundle: AppResources.bundle)
         }
     }
 }

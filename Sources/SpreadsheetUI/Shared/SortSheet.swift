@@ -90,7 +90,7 @@ struct SortSheet: View {
 
     /// "Column B", or with a header row, the header's text.
     private func columnTitle(_ column: Int, in range: CellRange) -> String {
-        let name = String(localized: "Column \(CellAddress.columnName(column))", bundle: .module)
+        let name = String(localized: "Column \(CellAddress.columnName(column))", bundle: AppResources.bundle)
         guard hasHeader else { return name }
         let header = document.displayString(at: CellAddress(row: range.start.row, column: column))
         return header.isEmpty ? name : header

@@ -41,7 +41,7 @@ extension SpreadsheetDocument {
     public func pivotEditBlocker(_ index: Int) -> String? {
         let table = workbook.pivotTables[index]
         guard let definition = table.definition, let data = workbook.pivotCache(withID: table.cacheID)?.data else {
-            return String(localized: "SimpleSpread couldn't read its definition", bundle: .module)
+            return String(localized: "SimpleSpread couldn't read its definition", bundle: AppResources.bundle)
         }
         return PivotEngine(cache: data, definition: definition).unsupportedReason
     }
@@ -67,10 +67,9 @@ extension SpreadsheetDocument {
     public func insertPivotTable(source: CellRange, destination: PivotDestination = .newSheet,
                                  actionName: String? = nil,
                                  configure: ((inout PivotDefinition, PivotCacheData) throws -> Void)? = nil) -> Bool {
-        // Bundle.module is internal to the SwiftPM-generated accessor and
-        // cannot be referenced from a default argument value of a public
-        // function, so resolve the default inside the body instead.
-        let actionName = actionName ?? String(localized: "Insert PivotTable", bundle: .module)
+        // AppResources is internal and cannot be referenced from a default
+        // argument value of a public function, so resolve it in the body.
+        let actionName = actionName ?? String(localized: "Insert PivotTable", bundle: AppResources.bundle)
         guard !refuseIfReadOnly() else { return false }
         let sourceSheetID = activeSheetID
         // Everything that can fail or be refused happens before the workbook
@@ -79,32 +78,32 @@ extension SpreadsheetDocument {
         do {
             data = try PivotCacheBuilder.build(sheet: activeSheet, range: source, workbook: workbook)
         } catch {
-            notice = DocumentNotice(message: String(localized: "Couldn’t create the pivot table.", bundle: .module), detail: Self.reason(error))
+            notice = DocumentNotice(message: String(localized: "Couldn’t create the pivot table.", bundle: AppResources.bundle), detail: Self.reason(error))
             return false
         }
         if case .existing(let sheetID, let at) = destination {
             let area = Workbook.newPivotTableArea(at: at)
             guard area.end.isValid else {
-                notice = DocumentNotice(message: String(localized: "There isn’t room for a pivot table there.", bundle: .module),
-                                        detail: String(localized: "Choose a cell further up or to the left, or a new sheet.", bundle: .module))
+                notice = DocumentNotice(message: String(localized: "There isn’t room for a pivot table there.", bundle: AppResources.bundle),
+                                        detail: String(localized: "Choose a cell further up or to the left, or a new sheet.", bundle: AppResources.bundle))
                 return false
             }
             if sheetID == sourceSheetID && area.intersects(source) {
-                notice = DocumentNotice(message: String(localized: "A pivot table can’t go on top of its own data.", bundle: .module),
-                                        detail: String(localized: "Choose a place outside \(source.a1), or a new sheet.", bundle: .module))
+                notice = DocumentNotice(message: String(localized: "A pivot table can’t go on top of its own data.", bundle: AppResources.bundle),
+                                        detail: String(localized: "Choose a place outside \(source.a1), or a new sheet.", bundle: AppResources.bundle))
                 return false
             }
             let conflicts = workbook.pivotAreaConflicts(onSheet: sheetID, area: area)
             if let other = conflicts.tables.first {
-                notice = DocumentNotice(message: String(localized: "The pivot table would overlap “\(other)”.", bundle: .module),
-                                        detail: String(localized: "Choose an empty area or a new sheet.", bundle: .module))
+                notice = DocumentNotice(message: String(localized: "The pivot table would overlap “\(other)”.", bundle: AppResources.bundle),
+                                        detail: String(localized: "Choose an empty area or a new sheet.", bundle: AppResources.bundle))
                 return false
             }
             // With fields, the area isn't known until the table is laid out;
             // that is checked (and asked about) then instead.
             if !conflicts.cells.isEmpty, configure == nil {
-                guard askToConfirm(String(localized: "There’s already data where the pivot table needs to go. Replace it?", bundle: .module),
-                                   Self.overwriteDetail(conflicts.cells), String(localized: "Replace", bundle: .module), retry: { [weak self] in
+                guard askToConfirm(String(localized: "There’s already data where the pivot table needs to go. Replace it?", bundle: AppResources.bundle),
+                                   Self.overwriteDetail(conflicts.cells), String(localized: "Replace", bundle: AppResources.bundle), retry: { [weak self] in
                                        self?.insertPivotTable(source: source, destination: destination)
                                    }) else { return false }
             }
@@ -133,22 +132,22 @@ extension SpreadsheetDocument {
                 let occupied = workbook.pivotPlacement(for: index, result: result).occupied
                 guard occupied.end.isValid, !(target.sheetID == sourceSheetID && occupied.intersects(source)) else {
                     before.workbook.restore(into: workbook)
-                    notice = DocumentNotice(message: String(localized: "There isn’t room for the pivot table there.", bundle: .module),
-                                            detail: String(localized: "It would run over its own data or off the sheet. Choose another place, or a new sheet.", bundle: .module))
+                    notice = DocumentNotice(message: String(localized: "There isn’t room for the pivot table there.", bundle: AppResources.bundle),
+                                            detail: String(localized: "It would run over its own data or off the sheet. Choose another place, or a new sheet.", bundle: AppResources.bundle))
                     return false
                 }
                 let a = workbook.pivotAreaConflicts(onSheet: target.sheetID, area: placeholder, except: index)
                 let b = workbook.pivotAreaConflicts(onSheet: target.sheetID, area: occupied, except: index)
                 if let other = (a.tables + b.tables).first {
                     before.workbook.restore(into: workbook)
-                    notice = DocumentNotice(message: String(localized: "The pivot table would overlap “\(other)”.", bundle: .module),
-                                            detail: String(localized: "Choose an empty area or a new sheet.", bundle: .module))
+                    notice = DocumentNotice(message: String(localized: "The pivot table would overlap “\(other)”.", bundle: AppResources.bundle),
+                                            detail: String(localized: "Choose an empty area or a new sheet.", bundle: AppResources.bundle))
                     return false
                 }
                 let cells = Array(Set(a.cells + b.cells)).sorted()
                 if !cells.isEmpty {
-                    guard askToConfirm(String(localized: "There’s already data where the pivot table needs to go. Replace it?", bundle: .module),
-                                       Self.overwriteDetail(cells), String(localized: "Replace", bundle: .module), retry: { [weak self] in
+                    guard askToConfirm(String(localized: "There’s already data where the pivot table needs to go. Replace it?", bundle: AppResources.bundle),
+                                       Self.overwriteDetail(cells), String(localized: "Replace", bundle: AppResources.bundle), retry: { [weak self] in
                                            self?.insertPivotTable(source: source, destination: destination,
                                                                   actionName: actionName, configure: configure)
                                        }) else {
@@ -170,7 +169,7 @@ extension SpreadsheetDocument {
             // which would undo the user's previous action). No cell has
             // changed yet, so the engine needs no rebuild.
             before.workbook.restore(into: workbook)
-            notice = DocumentNotice(message: String(localized: "Couldn’t create the pivot table.", bundle: .module), detail: Self.reason(error))
+            notice = DocumentNotice(message: String(localized: "Couldn’t create the pivot table.", bundle: AppResources.bundle), detail: Self.reason(error))
             return false
         }
     }
@@ -178,10 +177,9 @@ extension SpreadsheetDocument {
     /// Remove a pivot table and clear its cells, as one undoable step (what
     /// selecting all of it and pressing Delete does).
     public func deletePivotTable(_ index: Int, actionName: String? = nil) {
-        // Bundle.module is internal to the SwiftPM-generated accessor and
-        // cannot be referenced from a default argument value of a public
-        // function, so resolve the default inside the body instead.
-        let actionName = actionName ?? String(localized: "Delete PivotTable", bundle: .module)
+        // AppResources is internal and cannot be referenced from a default
+        // argument value of a public function, so resolve it in the body.
+        let actionName = actionName ?? String(localized: "Delete PivotTable", bundle: AppResources.bundle)
         guard !refuseIfReadOnly() else { return }
         guard workbook.pivotTables.indices.contains(index) else { return }
         let before = takeSnapshot()
@@ -198,7 +196,7 @@ extension SpreadsheetDocument {
     }
 
     static func overwriteDetail(_ cells: [CellAddress]) -> String {
-        String(localized: "Cells \(cells.prefix(3).map(\.a1).joined(separator: ", "))\(cells.count > 3 ? "…" : "") would be overwritten.", bundle: .module)
+        String(localized: "Cells \(cells.prefix(3).map(\.a1).joined(separator: ", "))\(cells.count > 3 ? "…" : "") would be overwritten.", bundle: AppResources.bundle)
     }
 
     // MARK: Editing and refreshing
@@ -212,16 +210,16 @@ extension SpreadsheetDocument {
         let cacheID = workbook.pivotTables[index].cacheID
         let tables = workbook.pivotTables.indices.filter { workbook.pivotTables[$0].cacheID == cacheID }
         if let blocked = tables.first(where: { pivotEditBlocker($0) != nil }) {
-            let other = blocked == index ? "" : String(localized: " “\(workbook.pivotTables[blocked].name)” shares its data, and", bundle: .module)
-            notice = DocumentNotice(message: String(localized: "This field can’t be grouped in SimpleSpread.", bundle: .module),
-                                    detail: String(localized: "Pivot table\(other) \(pivotEditBlocker(blocked)!). It’s kept intact for Excel.", bundle: .module))
+            let other = blocked == index ? "" : String(localized: " “\(workbook.pivotTables[blocked].name)” shares its data, and", bundle: AppResources.bundle)
+            notice = DocumentNotice(message: String(localized: "This field can’t be grouped in SimpleSpread.", bundle: AppResources.bundle),
+                                    detail: String(localized: "Pivot table\(other) \(pivotEditBlocker(blocked)!). It’s kept intact for Excel.", bundle: AppResources.bundle))
             return false
         }
         let changed = transaction(actionName: actionName, tables: tables, retry: { [weak self] in
             self?.regroupPivot(index, actionName: actionName, change)
         }) { try change(self.workbook) }
-        if !changed, let detail = notice?.detail, notice?.message == String(localized: "Couldn’t update the pivot table.", bundle: .module) {
-            notice = DocumentNotice(message: String(localized: "Couldn’t group the field.", bundle: .module), detail: detail)
+        if !changed, let detail = notice?.detail, notice?.message == String(localized: "Couldn’t update the pivot table.", bundle: AppResources.bundle) {
+            notice = DocumentNotice(message: String(localized: "Couldn’t group the field.", bundle: AppResources.bundle), detail: detail)
         }
         return changed
     }
@@ -233,8 +231,8 @@ extension SpreadsheetDocument {
         guard !refuseIfReadOnly() else { return false }
         guard workbook.pivotTables.indices.contains(index) else { return false }
         if let blocker = pivotEditBlocker(index) {
-            notice = DocumentNotice(message: String(localized: "This pivot table can’t be changed in SimpleSpread.", bundle: .module),
-                                    detail: String(localized: "It came from Excel, and \(blocker). It’s kept intact for Excel.", bundle: .module))
+            notice = DocumentNotice(message: String(localized: "This pivot table can’t be changed in SimpleSpread.", bundle: AppResources.bundle),
+                                    detail: String(localized: "It came from Excel, and \(blocker). It’s kept intact for Excel.", bundle: AppResources.bundle))
             return false
         }
         return transaction(actionName: actionName, tables: [index], retry: { [weak self] in
@@ -264,9 +262,9 @@ extension SpreadsheetDocument {
         let refreshable = Set(workbook.pivotTables.indices.filter { pivotEditBlocker($0) == nil }
             .map { workbook.pivotTables[$0].cacheID })
         guard !refreshable.isEmpty else {
-            notice = DocumentNotice(message: String(localized: "There are no pivot tables to refresh.", bundle: .module),
-                                    detail: workbook.pivotTables.isEmpty ? String(localized: "This workbook has no pivot tables.", bundle: .module)
-                                        : String(localized: "Its pivot tables came from Excel with features SimpleSpread keeps but can’t recompute.", bundle: .module))
+            notice = DocumentNotice(message: String(localized: "There are no pivot tables to refresh.", bundle: AppResources.bundle),
+                                    detail: workbook.pivotTables.isEmpty ? String(localized: "This workbook has no pivot tables.", bundle: AppResources.bundle)
+                                        : String(localized: "Its pivot tables came from Excel with features SimpleSpread keeps but can’t recompute.", bundle: AppResources.bundle))
             return false
         }
         return refresh(cacheIDs: refreshable)
@@ -275,12 +273,12 @@ extension SpreadsheetDocument {
     private func refresh(cacheIDs: Set<Int>) -> Bool {
         let tables = workbook.pivotTables.indices.filter { cacheIDs.contains(workbook.pivotTables[$0].cacheID) }
         if let blocked = tables.first(where: { pivotEditBlocker($0) != nil }) {
-            notice = DocumentNotice(message: String(localized: "This pivot table can’t be refreshed in SimpleSpread.", bundle: .module),
-                                    detail: String(localized: "It came from Excel, and \(pivotEditBlocker(blocked)!). It’s kept intact for Excel.", bundle: .module))
+            notice = DocumentNotice(message: String(localized: "This pivot table can’t be refreshed in SimpleSpread.", bundle: AppResources.bundle),
+                                    detail: String(localized: "It came from Excel, and \(pivotEditBlocker(blocked)!). It’s kept intact for Excel.", bundle: AppResources.bundle))
             return false
         }
         var failure: Error?
-        let done = transaction(actionName: String(localized: "Refresh", bundle: .module), tables: tables, retry: { [weak self] in
+        let done = transaction(actionName: String(localized: "Refresh", bundle: AppResources.bundle), tables: tables, retry: { [weak self] in
             _ = self?.refresh(cacheIDs: cacheIDs)
         }) {
             do {
@@ -290,7 +288,7 @@ extension SpreadsheetDocument {
             }
         }
         if let failure {
-            notice = DocumentNotice(message: String(localized: "Couldn’t refresh the pivot table.", bundle: .module), detail: Self.reason(failure))
+            notice = DocumentNotice(message: String(localized: "Couldn’t refresh the pivot table.", bundle: AppResources.bundle), detail: Self.reason(failure))
         }
         return done && failure == nil
     }
@@ -311,7 +309,7 @@ extension SpreadsheetDocument {
             try change()
         } catch {
             rollBack()
-            notice = DocumentNotice(message: String(localized: "Couldn’t update the pivot table.", bundle: .module), detail: Self.reason(error))
+            notice = DocumentNotice(message: String(localized: "Couldn’t update the pivot table.", bundle: AppResources.bundle), detail: Self.reason(error))
             return false
         }
         // A change that threw left the pivots partly modified.
@@ -320,7 +318,7 @@ extension SpreadsheetDocument {
             for i in tables { results.append((i, try workbook.computePivotTable(at: i))) }
         } catch {
             rollBack()
-            notice = DocumentNotice(message: String(localized: "Couldn’t update the pivot table.", bundle: .module), detail: Self.reason(error))
+            notice = DocumentNotice(message: String(localized: "Couldn’t update the pivot table.", bundle: AppResources.bundle), detail: Self.reason(error))
             return false
         }
         if workbook.pivotCaches.map(\.isModified) == savedCaches.map(\.isModified)
@@ -339,13 +337,13 @@ extension SpreadsheetDocument {
         }
         if !others.isEmpty {
             rollBack()
-            notice = DocumentNotice(message: String(localized: "The pivot table would overlap “\(others[0])”.", bundle: .module),
-                                    detail: String(localized: "Move one of them, or make room, and try again.", bundle: .module))
+            notice = DocumentNotice(message: String(localized: "The pivot table would overlap “\(others[0])”.", bundle: AppResources.bundle),
+                                    detail: String(localized: "Move one of them, or make room, and try again.", bundle: AppResources.bundle))
             return false
         }
         if !cells.isEmpty {
-            guard askToConfirm(String(localized: "There’s already data where the pivot table needs to go. Replace it?", bundle: .module),
-                               Self.overwriteDetail(cells), String(localized: "Replace", bundle: .module), retry: retry) else {
+            guard askToConfirm(String(localized: "There’s already data where the pivot table needs to go. Replace it?", bundle: AppResources.bundle),
+                               Self.overwriteDetail(cells), String(localized: "Replace", bundle: AppResources.bundle), retry: retry) else {
                 rollBack()
                 return false
             }

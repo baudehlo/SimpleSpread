@@ -55,11 +55,11 @@ extension DocumentSaving {
                                     completion: @escaping (NSApplication.ModalResponse) -> Void) {
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = String(localized: "“\(document.displayName)” has content SimpleSpread can’t save", bundle: .module)
-        alert.informativeText = String(localized: "Saving over the original file will remove its \(list(items)). Save a copy to keep the original as it is.", bundle: .module)
-        alert.addButton(withTitle: String(localized: "Save a Copy…", bundle: .module))
-        alert.addButton(withTitle: String(localized: "Save Anyway", bundle: .module))
-        alert.addButton(withTitle: String(localized: "Cancel", bundle: .module)) // Escape
+        alert.messageText = String(localized: "“\(document.displayName)” has content SimpleSpread can’t save", bundle: AppResources.bundle)
+        alert.informativeText = String(localized: "Saving over the original file will remove its \(list(items)). Save a copy to keep the original as it is.", bundle: AppResources.bundle)
+        alert.addButton(withTitle: String(localized: "Save a Copy…", bundle: AppResources.bundle))
+        alert.addButton(withTitle: String(localized: "Save Anyway", bundle: AppResources.bundle))
+        alert.addButton(withTitle: String(localized: "Cancel", bundle: AppResources.bundle)) // Escape
         let handle: (NSApplication.ModalResponse) -> Void = { response in
             // Take the alert sheet down before a save panel sheet goes up.
             alert.window.orderOut(nil)
@@ -99,8 +99,8 @@ extension DocumentSaving {
 
     private static func alertFileOpenElsewhere(_ url: URL, in window: NSWindow?) {
         let alert = NSAlert()
-        alert.messageText = String(localized: "“\(url.lastPathComponent)” is open in another window", bundle: .module)
-        alert.informativeText = String(localized: "Close that window first, or save with a different name.", bundle: .module)
+        alert.messageText = String(localized: "“\(url.lastPathComponent)” is open in another window", bundle: AppResources.bundle)
+        alert.informativeText = String(localized: "Close that window first, or save with a different name.", bundle: AppResources.bundle)
         if let window {
             // The save panel sheet is still on its way down.
             DispatchQueue.main.async { alert.beginSheetModal(for: window) }
@@ -122,7 +122,7 @@ extension DocumentSaving {
                 completion(false)
             case .failed(let error):
                 let alert = NSAlert()
-                alert.messageText = String(localized: "Could not save", bundle: .module)
+                alert.messageText = String(localized: "Could not save", bundle: AppResources.bundle)
                 alert.informativeText = error.localizedDescription
                 alert.runModal()
                 completion(false)
@@ -139,11 +139,11 @@ extension DocumentSaving {
         document.commitPendingEdit()
         guard document.isModified else { return completion(true) }
         let alert = NSAlert()
-        alert.messageText = String(localized: "Do you want to save the changes made to the document “\(document.displayName)”?", bundle: .module)
-        alert.informativeText = String(localized: "Your changes will be lost if you don’t save them.", bundle: .module)
-        alert.addButton(withTitle: String(localized: "Save", bundle: .module))
-        alert.addButton(withTitle: String(localized: "Cancel", bundle: .module))
-        let dontSave = alert.addButton(withTitle: String(localized: "Don’t Save", bundle: .module))
+        alert.messageText = String(localized: "Do you want to save the changes made to the document “\(document.displayName)”?", bundle: AppResources.bundle)
+        alert.informativeText = String(localized: "Your changes will be lost if you don’t save them.", bundle: AppResources.bundle)
+        alert.addButton(withTitle: String(localized: "Save", bundle: AppResources.bundle))
+        alert.addButton(withTitle: String(localized: "Cancel", bundle: AppResources.bundle))
+        let dontSave = alert.addButton(withTitle: String(localized: "Don’t Save", bundle: AppResources.bundle))
         dontSave.keyEquivalent = "d"
         dontSave.keyEquivalentModifierMask = .command
         let handle: (NSApplication.ModalResponse) -> Void = { response in
@@ -196,11 +196,11 @@ extension DocumentSaving {
         guard !pending.isEmpty else { return completion(true) }
         if pending.count > 1 {
             let alert = NSAlert()
-            alert.messageText = String(localized: "You have \(pending.count) SimpleSpread documents with unsaved changes. Do you want to review these changes before quitting?", bundle: .module)
-            alert.informativeText = String(localized: "If you don’t review your documents, all your changes will be lost.", bundle: .module)
-            alert.addButton(withTitle: String(localized: "Review Changes…", bundle: .module))
-            alert.addButton(withTitle: String(localized: "Cancel", bundle: .module))
-            alert.addButton(withTitle: String(localized: "Discard Changes", bundle: .module))
+            alert.messageText = String(localized: "You have \(pending.count) SimpleSpread documents with unsaved changes. Do you want to review these changes before quitting?", bundle: AppResources.bundle)
+            alert.informativeText = String(localized: "If you don’t review your documents, all your changes will be lost.", bundle: AppResources.bundle)
+            alert.addButton(withTitle: String(localized: "Review Changes…", bundle: AppResources.bundle))
+            alert.addButton(withTitle: String(localized: "Cancel", bundle: AppResources.bundle))
+            alert.addButton(withTitle: String(localized: "Discard Changes", bundle: AppResources.bundle))
             switch alert.runModal() {
             case .alertFirstButtonReturn: break
             case .alertThirdButtonReturn: return completion(true)

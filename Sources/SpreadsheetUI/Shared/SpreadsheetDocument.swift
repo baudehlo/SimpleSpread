@@ -169,7 +169,7 @@ public final class SpreadsheetDocument: ObservableObject {
         if let suggestedFileName {
             return (suggestedFileName as NSString).deletingPathExtension
         }
-        return String(localized: "Untitled", bundle: .module)
+        return String(localized: "Untitled", bundle: AppResources.bundle)
     }
 
     /// The default filename to offer in a Save panel.
@@ -190,15 +190,15 @@ public final class SpreadsheetDocument: ObservableObject {
     static func legacyImportNotice(unsupportedContent: [String]) -> DocumentNotice {
         var detail = ""
         if unsupportedContent.contains(XLSReader.formulasLabel) {
-            detail += String(localized: "Formulas show their last calculated values and won’t recalculate. ", bundle: .module)
+            detail += String(localized: "Formulas show their last calculated values and won’t recalculate. ", bundle: AppResources.bundle)
         }
         let others = unsupportedContent.filter { $0 != XLSReader.formulasLabel }
         if !others.isEmpty {
-            detail += String(localized: "Its \(DocumentSaving.list(others)) couldn’t be brought over. ", bundle: .module)
+            detail += String(localized: "Its \(DocumentSaving.list(others)) couldn’t be brought over. ", bundle: AppResources.bundle)
         }
         return DocumentNotice(
-            message: String(localized: "This Excel 97–2003 workbook was opened as an XLSX copy.", bundle: .module),
-            detail: detail + String(localized: "Save your edits as an XLSX file; the original file is not changed.", bundle: .module))
+            message: String(localized: "This Excel 97–2003 workbook was opened as an XLSX copy.", bundle: AppResources.bundle),
+            detail: detail + String(localized: "Save your edits as an XLSX file; the original file is not changed.", bundle: AppResources.bundle))
     }
 
 
@@ -389,10 +389,10 @@ public final class SpreadsheetDocument: ObservableObject {
         let index = workbook.pivotTables.firstIndex { $0.sheetID == table.sheetID && $0.name == table.name }
         let editable = index.map { pivotEditBlocker($0) == nil } ?? false
         notice = DocumentNotice(
-            message: String(localized: "You can’t change part of a pivot table.", bundle: .module),
+            message: String(localized: "You can’t change part of a pivot table.", bundle: AppResources.bundle),
             detail: editable
-                ? String(localized: "Use the PivotTable Fields panel to change “\(table.name)”, or select all of it and press Delete to remove it.", bundle: .module)
-                : String(localized: "“\(table.name)” came from Excel with features SimpleSpread keeps but can’t edit. To remove it, select the whole pivot table and press Delete.", bundle: .module))
+                ? String(localized: "Use the PivotTable Fields panel to change “\(table.name)”, or select all of it and press Delete to remove it.", bundle: AppResources.bundle)
+                : String(localized: "“\(table.name)” came from Excel with features SimpleSpread keeps but can’t edit. To remove it, select the whole pivot table and press Delete.", bundle: AppResources.bundle))
     }
 
     private func refuseStructuralEdit(axisIsRow: Bool, index: Int, count: Int) -> Bool {
@@ -401,8 +401,8 @@ public final class SpreadsheetDocument: ObservableObject {
             return false
         }
         notice = DocumentNotice(
-            message: String(localized: "You can’t insert or delete \(axisIsRow ? String(localized: "rows", bundle: .module) : String(localized: "columns", bundle: .module)) through a pivot table.", bundle: .module),
-            detail: String(localized: "This would split “\(table.name)”. Select rows or columns entirely above, below or beside it, or all of the pivot table’s \(axisIsRow ? String(localized: "rows", bundle: .module) : String(localized: "columns", bundle: .module)) to delete it.", bundle: .module))
+            message: String(localized: "You can’t insert or delete \(axisIsRow ? String(localized: "rows", bundle: AppResources.bundle) : String(localized: "columns", bundle: AppResources.bundle)) through a pivot table.", bundle: AppResources.bundle),
+            detail: String(localized: "This would split “\(table.name)”. Select rows or columns entirely above, below or beside it, or all of the pivot table’s \(axisIsRow ? String(localized: "rows", bundle: AppResources.bundle) : String(localized: "columns", bundle: AppResources.bundle)) to delete it.", bundle: AppResources.bundle))
         return true
     }
 
@@ -455,7 +455,7 @@ public final class SpreadsheetDocument: ObservableObject {
             refusePivotEdit(table)
             return
         }
-        commitInputs([(address, text)], sheetID: sheetID, actionName: String(localized: "Typing", bundle: .module))
+        commitInputs([(address, text)], sheetID: sheetID, actionName: String(localized: "Typing", bundle: AppResources.bundle))
     }
 
     /// Commit typed input into many cells of one sheet, parsed as typing
@@ -523,7 +523,7 @@ public final class SpreadsheetDocument: ObservableObject {
                 engine.clearCell(at: abs)
             }
         }
-        registerCellUndo(snaps, actionName: String(localized: "Delete", bundle: .module))
+        registerCellUndo(snaps, actionName: String(localized: "Delete", bundle: AppResources.bundle))
         markChanged()
     }
 
@@ -537,7 +537,7 @@ public final class SpreadsheetDocument: ObservableObject {
         for address in selection.range.addresses where !activeSheet.cell(at: address).isDefault {
             engine.clearCell(at: AbsoluteAddress(sheetID: sheetID, address: address))
         }
-        registerSnapshotUndo(before, actionName: String(localized: "Delete", bundle: .module))
+        registerSnapshotUndo(before, actionName: String(localized: "Delete", bundle: AppResources.bundle))
         markChanged()
     }
 
@@ -553,46 +553,46 @@ public final class SpreadsheetDocument: ObservableObject {
 
     public func toggleBold() {
         let target = !style(at: selection.activeCell).bold
-        applyStyleToSelection(String(localized: "Bold", bundle: .module)) { $0.bold = target }
+        applyStyleToSelection(String(localized: "Bold", bundle: AppResources.bundle)) { $0.bold = target }
     }
 
     public func toggleItalic() {
         let target = !style(at: selection.activeCell).italic
-        applyStyleToSelection(String(localized: "Italic", bundle: .module)) { $0.italic = target }
+        applyStyleToSelection(String(localized: "Italic", bundle: AppResources.bundle)) { $0.italic = target }
     }
 
     public func toggleUnderline() {
         let target = !style(at: selection.activeCell).underline
-        applyStyleToSelection(String(localized: "Underline", bundle: .module)) { $0.underline = target }
+        applyStyleToSelection(String(localized: "Underline", bundle: AppResources.bundle)) { $0.underline = target }
     }
 
     public func toggleStrikethrough() {
         let target = !style(at: selection.activeCell).strikethrough
-        applyStyleToSelection(String(localized: "Strikethrough", bundle: .module)) { $0.strikethrough = target }
+        applyStyleToSelection(String(localized: "Strikethrough", bundle: AppResources.bundle)) { $0.strikethrough = target }
     }
 
     public func setNumberFormat(_ format: NumberFormat) {
-        applyStyleToSelection(String(localized: "Number Format", bundle: .module)) { $0.numberFormat = format }
+        applyStyleToSelection(String(localized: "Number Format", bundle: AppResources.bundle)) { $0.numberFormat = format }
     }
 
     public func setHorizontalAlignment(_ alignment: TextAlignmentH) {
-        applyStyleToSelection(String(localized: "Alignment", bundle: .module)) { $0.horizontalAlignment = alignment }
+        applyStyleToSelection(String(localized: "Alignment", bundle: AppResources.bundle)) { $0.horizontalAlignment = alignment }
     }
 
     public func setVerticalAlignment(_ alignment: TextAlignmentV) {
-        applyStyleToSelection(String(localized: "Alignment", bundle: .module)) { $0.verticalAlignment = alignment }
+        applyStyleToSelection(String(localized: "Alignment", bundle: AppResources.bundle)) { $0.verticalAlignment = alignment }
     }
 
     public func toggleWrapText() {
         let target = !style(at: selection.activeCell).wrapText
-        applyStyleToSelection(String(localized: "Wrap Text", bundle: .module)) { $0.wrapText = target }
+        applyStyleToSelection(String(localized: "Wrap Text", bundle: AppResources.bundle)) { $0.wrapText = target }
     }
 
     /// Increase/Decrease Indent, clamped to Excel's 0...15 levels. Indenting
     /// type-aligned (automatic) cells left-aligns them, as Excel does.
     public func adjustIndent(by delta: Int) {
         let target = max(0, min(15, style(at: selection.activeCell).indent + delta))
-        applyStyleToSelection(delta > 0 ? String(localized: "Increase Indent", bundle: .module) : String(localized: "Decrease Indent", bundle: .module)) {
+        applyStyleToSelection(delta > 0 ? String(localized: "Increase Indent", bundle: AppResources.bundle) : String(localized: "Decrease Indent", bundle: AppResources.bundle)) {
             $0.indent = target
             if target > 0, $0.horizontalAlignment == .automatic || $0.horizontalAlignment == .center {
                 $0.horizontalAlignment = .left
@@ -603,7 +603,7 @@ public final class SpreadsheetDocument: ObservableObject {
     /// nil resets to the default font.
     public func setFontName(_ name: String?) {
         let stored = name == CellStyle.defaultFontName ? nil : name
-        applyStyleToSelection(String(localized: "Font", bundle: .module)) { $0.fontName = stored }
+        applyStyleToSelection(String(localized: "Font", bundle: AppResources.bundle)) { $0.fontName = stored }
     }
 
     /// Set the font size and, like Excel's auto-height rows, grow any selected
@@ -621,10 +621,10 @@ public final class SpreadsheetDocument: ObservableObject {
             oldHeights[row] = sheet.rowHeights[row]
         }
         withUndoGroup {
-            applyStyleToSelection(String(localized: "Font Size", bundle: .module)) { $0.fontSize = stored }
+            applyStyleToSelection(String(localized: "Font Size", bundle: AppResources.bundle)) { $0.fontSize = stored }
             guard !oldHeights.isEmpty else { return }
             for row in oldHeights.keys { sheet.rowHeights[row] = needed }
-            registerRowHeightUndo(oldHeights, sheetID: sheet.id, actionName: String(localized: "Font Size", bundle: .module))
+            registerRowHeightUndo(oldHeights, sheetID: sheet.id, actionName: String(localized: "Font Size", bundle: AppResources.bundle))
             markChanged()
         }
     }
@@ -667,7 +667,7 @@ public final class SpreadsheetDocument: ObservableObject {
             base = NumberFormat(code: decimals == 0 ? "0" : "0." + String(repeating: "0", count: decimals))
         }
         guard let target = base.adjustingDecimals(by: delta) ?? (current.isGeneral ? base : nil) else { return }
-        applyStyleToSelection(delta > 0 ? String(localized: "Increase Decimal", bundle: .module) : String(localized: "Decrease Decimal", bundle: .module)) {
+        applyStyleToSelection(delta > 0 ? String(localized: "Increase Decimal", bundle: AppResources.bundle) : String(localized: "Decrease Decimal", bundle: AppResources.bundle)) {
             $0.numberFormat = target
         }
     }
@@ -776,7 +776,7 @@ public final class SpreadsheetDocument: ObservableObject {
             cell.styleIndex = workbook.storableStyleIndex(workbook.styleIndex(for: target), at: address, in: activeSheet)
             activeSheet.setCell(cell, at: address)
         }
-        registerCellUndo(snaps, actionName: String(localized: "Paste Formatting", bundle: .module))
+        registerCellUndo(snaps, actionName: String(localized: "Paste Formatting", bundle: AppResources.bundle))
         markChanged()
     }
 
@@ -823,12 +823,12 @@ public final class SpreadsheetDocument: ObservableObject {
 
     /// Resize a column (header drag, autofit). One undo step per drag.
     public func setColumnWidth(_ column: Int, width: CGFloat) {
-        resize(isRow: false, index: column, to: max(12, width), actionName: String(localized: "Column Width", bundle: .module))
+        resize(isRow: false, index: column, to: max(12, width), actionName: String(localized: "Column Width", bundle: AppResources.bundle))
     }
 
     /// Resize a row (header drag). One undo step per drag.
     public func setRowHeight(_ row: Int, height: CGFloat) {
-        resize(isRow: true, index: row, to: max(12, height), actionName: String(localized: "Row Height", bundle: .module))
+        resize(isRow: true, index: row, to: max(12, height), actionName: String(localized: "Row Height", bundle: AppResources.bundle))
     }
 
     /// The resize the newest undo step records, and the revision it left the
@@ -889,7 +889,7 @@ public final class SpreadsheetDocument: ObservableObject {
         selection = SelectionState()
         // Unless a formula was waiting for its name, nothing reads the new
         // (empty) sheet: undo just takes it away again.
-        registerSnapshotUndo(before, actionName: String(localized: "Add Sheet", bundle: .module), rebuild: !resolved.isEmpty)
+        registerSnapshotUndo(before, actionName: String(localized: "Add Sheet", bundle: AppResources.bundle), rebuild: !resolved.isEmpty)
         markChanged()
     }
 
@@ -904,7 +904,7 @@ public final class SpreadsheetDocument: ObservableObject {
         let idx = min(deletedIndex, workbook.sheets.count - 1)
         activeSheetID = workbook.sheets[idx].id
         selection = SelectionState()
-        registerSnapshotUndo(before, actionName: String(localized: "Delete Sheet", bundle: .module))
+        registerSnapshotUndo(before, actionName: String(localized: "Delete Sheet", bundle: AppResources.bundle))
         markChanged()
     }
 
@@ -916,7 +916,7 @@ public final class SpreadsheetDocument: ObservableObject {
         let before = takeSnapshot()
         WorkbookOperations.renameSheet(in: workbook, sheetID: activeSheetID, to: name)
         engine.rebuildAll()
-        registerSnapshotUndo(before, actionName: String(localized: "Rename Sheet", bundle: .module))
+        registerSnapshotUndo(before, actionName: String(localized: "Rename Sheet", bundle: AppResources.bundle))
         markChanged()
     }
 
@@ -934,7 +934,7 @@ public final class SpreadsheetDocument: ObservableObject {
         let before = takeSnapshot()
         workbook.moveSheet(withID: id, to: index)
         // Only the order changed: undo puts it back without a rebuild.
-        registerSnapshotUndo(before, actionName: String(localized: "Reorder Sheets", bundle: .module), rebuild: false)
+        registerSnapshotUndo(before, actionName: String(localized: "Reorder Sheets", bundle: AppResources.bundle), rebuild: false)
         markChanged()
     }
 
@@ -1119,7 +1119,7 @@ public final class SpreadsheetDocument: ObservableObject {
             cell.styleIndex = workbook.storableStyleIndex(workbook.styleIndex(for: write.style), at: addr, in: activeSheet)
             activeSheet.setCell(cell, at: addr)
         }
-        registerCellUndo(snaps, actionName: String(localized: "Paste", bundle: .module))
+        registerCellUndo(snaps, actionName: String(localized: "Paste", bundle: AppResources.bundle))
         selection.select(range: targetRange)
         markChanged()
     }
@@ -1165,7 +1165,7 @@ public final class SpreadsheetDocument: ObservableObject {
                 }
             }
         }
-        registerCellUndo(snaps, actionName: String(localized: "Paste", bundle: .module))
+        registerCellUndo(snaps, actionName: String(localized: "Paste", bundle: AppResources.bundle))
         selection.select(range: pasteRange)
         markChanged()
     }
@@ -1216,7 +1216,7 @@ public final class SpreadsheetDocument: ObservableObject {
             cell.styleIndex = workbook.storableStyleIndex(styleIndex, at: addr, in: activeSheet)
             activeSheet.setCell(cell, at: addr)
         }
-        registerCellUndo(snaps, actionName: String(localized: "Fill", bundle: .module))
+        registerCellUndo(snaps, actionName: String(localized: "Fill", bundle: AppResources.bundle))
         selection.select(range: source.union(targetRange))
         markChanged()
     }
@@ -1266,7 +1266,7 @@ public final class SpreadsheetDocument: ObservableObject {
         guard !refuseIfReadOnly() else { return }
         // Whole columns or rows: their own formats go too.
         if let lines = wholeLines(of: selection.range) {
-            restyle(lines, actionName: String(localized: "Clear Formatting", bundle: .module)) { style in
+            restyle(lines, actionName: String(localized: "Clear Formatting", bundle: AppResources.bundle)) { style in
                 style = CellStyle(pivotButton: style.pivotButton)
             }
             return
@@ -1291,7 +1291,7 @@ public final class SpreadsheetDocument: ObservableObject {
             }
         }
         guard !snaps.isEmpty else { return }
-        registerStyleUndo(snaps, sheetID: sheet.id, actionName: String(localized: "Clear Formatting", bundle: .module))
+        registerStyleUndo(snaps, sheetID: sheet.id, actionName: String(localized: "Clear Formatting", bundle: AppResources.bundle))
         markChanged()
     }
 
@@ -1347,11 +1347,11 @@ public final class SpreadsheetDocument: ObservableObject {
     /// "3 of 12" / "No results" / "" — for the find bar.
     public var findStatus: String {
         if findQuery.isEmpty { return "" }
-        if isFindSearching { return String(localized: "Searching…", bundle: .module) }
-        if findMatches.isEmpty { return String(localized: "No results", bundle: .module) }
+        if isFindSearching { return String(localized: "Searching…", bundle: AppResources.bundle) }
+        if findMatches.isEmpty { return String(localized: "No results", bundle: AppResources.bundle) }
         // Explicit key: the "%lld of %lld" key would otherwise collide with
         // the filter checklist count (same English, different Chinese).
-        return String(format: Bundle.module.localizedString(forKey: "Find match index of total", value: "%lld of %lld", table: nil), findCurrentIndex + 1, findMatches.count)
+        return String(format: AppResources.bundle.localizedString(forKey: "Find match index of total", value: "%lld of %lld", table: nil), findCurrentIndex + 1, findMatches.count)
     }
 
     /// Sheets with up to this many cells to check are searched at once, on
@@ -1736,9 +1736,9 @@ public final class SpreadsheetDocument: ObservableObject {
         if loaded.truncatedRows {
             // Excel's "File not loaded completely", in our words.
             doc.notice = DocumentNotice(
-                message: String(localized: "This file has more rows than a sheet can hold.", bundle: .module),
-                detail: String(localized: "Only the first 1,048,576 rows were opened, as in Excel. ", bundle: .module)
-                    + String(localized: "Saving writes those rows to a new file; the original is not changed.", bundle: .module))
+                message: String(localized: "This file has more rows than a sheet can hold.", bundle: AppResources.bundle),
+                detail: String(localized: "Only the first 1,048,576 rows were opened, as in Excel. ", bundle: AppResources.bundle)
+                    + String(localized: "Saving writes those rows to a new file; the original is not changed.", bundle: AppResources.bundle))
         }
         return doc
     }
@@ -1774,8 +1774,8 @@ public final class SpreadsheetDocument: ObservableObject {
         let imported = read.workbook
         if read.truncated {
             notice = DocumentNotice(
-                message: String(localized: "This file has more rows than a sheet can hold.", bundle: .module),
-                detail: String(localized: "Only the first 1,048,576 rows were imported, as in Excel.", bundle: .module))
+                message: String(localized: "This file has more rows than a sheet can hold.", bundle: AppResources.bundle),
+                detail: String(localized: "Only the first 1,048,576 rows were imported, as in Excel.", bundle: AppResources.bundle))
         }
         guard let source = imported.sheets.first else { return }
         let sheet = workbook.addSheet(named: source.name)
@@ -1788,7 +1788,7 @@ public final class SpreadsheetDocument: ObservableObject {
         engine.rebuildAll()
         activeSheetID = sheet.id
         selection = SelectionState()
-        registerSnapshotUndo(before, actionName: String(localized: "Import CSV", bundle: .module))
+        registerSnapshotUndo(before, actionName: String(localized: "Import CSV", bundle: AppResources.bundle))
         markChanged()
     }
 

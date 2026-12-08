@@ -241,12 +241,12 @@ public final class AppLicense: ObservableObject {
         let owned = await Self.answer(within: 20, otherwise: nil) { await Self.entitlements() }
         let purchased = owned?.purchased ?? false
         let trialStart = owned?.trialStart
-        var (paidApp, failure) = await Self.answer(within: 20, otherwise: (nil, String(localized: "The App Store didn’t answer.", bundle: .module))) {
+        var (paidApp, failure) = await Self.answer(within: 20, otherwise: (nil, String(localized: "The App Store didn’t answer.", bundle: AppResources.bundle))) {
             await Self.paidAppCheck()
         }
         if owned == nil {
             Self.log.error("Transaction.currentEntitlements: no answer in 20 s")
-            (paidApp, failure) = (nil, failure ?? String(localized: "The App Store didn’t list your purchases.", bundle: .module))
+            (paidApp, failure) = (nil, failure ?? String(localized: "The App Store didn’t list your purchases.", bundle: AppResources.bundle))
         }
         if let failure { lastCheckFailure = failure }
         if purchased {
@@ -416,20 +416,20 @@ public final class AppLicense: ObservableObject {
         defer { isBusy = false }
         if products[id] == nil { await loadProducts() }
         guard let product = products[id] else {
-            message = String(localized: "The App Store isn’t available right now. Check your internet connection and try again.", bundle: .module)
+            message = String(localized: "The App Store isn’t available right now. Check your internet connection and try again.", bundle: AppResources.bundle)
             return
         }
         do {
             switch try await product.purchase() {
             case .success(let verification):
                 guard case .verified(let transaction) = verification else {
-                    message = String(localized: "The App Store couldn’t confirm the purchase. Try Restore Purchases.", bundle: .module)
+                    message = String(localized: "The App Store couldn’t confirm the purchase. Try Restore Purchases.", bundle: AppResources.bundle)
                     return
                 }
                 await transaction.finish()
                 await refresh()
             case .pending:
-                message = String(localized: "The purchase is waiting for approval. SimpleSpread unlocks as soon as it’s approved.", bundle: .module)
+                message = String(localized: "The purchase is waiting for approval. SimpleSpread unlocks as soon as it’s approved.", bundle: AppResources.bundle)
             case .userCancelled:
                 break
             @unknown default:
@@ -463,11 +463,11 @@ public final class AppLicense: ObservableObject {
         }
         await refresh()
         if checkFailed {
-            message = String(localized: "SimpleSpread still couldn’t check your purchase with the App Store (\(lastCheckFailure ?? String(localized: "no answer", bundle: .module))). Editing stays on meanwhile.", bundle: .module)
+            message = String(localized: "SimpleSpread still couldn’t check your purchase with the App Store (\(lastCheckFailure ?? String(localized: "no answer", bundle: AppResources.bundle))). Editing stays on meanwhile.", bundle: AppResources.bundle)
             return
         }
         if !allowsEditing {
-            message = String(localized: "No purchase was found for this Apple Account.", bundle: .module)
+            message = String(localized: "No purchase was found for this Apple Account.", bundle: AppResources.bundle)
         }
     }
 

@@ -79,8 +79,8 @@ extension SpreadsheetDocument {
         let block = ChartRange(sheetName: sheet.name, range: range)
         let settings = ChartSettings.new(kind, grouping: grouping, from: block, in: workbook)
         guard !settings.series.isEmpty, hasNumbers(in: range, sheet: sheet) else {
-            notice = DocumentNotice(message: String(localized: "Select the data for the chart", bundle: .module),
-                                    detail: String(localized: "Select cells with numbers to chart, with their labels if you like, then insert the chart.", bundle: .module))
+            notice = DocumentNotice(message: String(localized: "Select the data for the chart", bundle: AppResources.bundle),
+                                    detail: String(localized: "Select cells with numbers to chart, with their labels if you like, then insert the chart.", bundle: AppResources.bundle))
             return false
         }
         // Excel's default size (5 × 3 inches), to the right of the data.
@@ -88,7 +88,7 @@ extension SpreadsheetDocument {
         let origin = CGPoint(x: layout.xOffset(ofColumn: range.end.column + 2), y: layout.yOffset(ofRow: range.start.row))
         let placement = Self.placement(for: CGRect(origin: origin, size: CGSize(width: 480, height: 288)), in: layout)
         var id: String?
-        changeCharts(actionName: String(localized: "Insert Chart", bundle: .module)) {
+        changeCharts(actionName: String(localized: "Insert Chart", bundle: AppResources.bundle)) {
             id = XLSXChartEditor.insert(settings, onSheet: sheet.id, from: placement.from, to: placement.to,
                                         in: workbook)
             return id != nil
@@ -116,7 +116,7 @@ extension SpreadsheetDocument {
         let continuing = nudge && chartState.lastEdit.map {
             $0.id == id && $0.field == "nudge" && $0.revision == revision && now.timeIntervalSince($0.time) < 1.5
         } ?? false
-        changeCharts(actionName: String(localized: "Move Chart", bundle: .module), registerUndo: !continuing) {
+        changeCharts(actionName: String(localized: "Move Chart", bundle: AppResources.bundle), registerUndo: !continuing) {
             XLSXChartEditor.place(id, onSheet: sheetID, from: placement.from, to: placement.to,
                                   size: placement.size, in: workbook)
         }
@@ -126,10 +126,9 @@ extension SpreadsheetDocument {
     /// Change a chart's settings. Steps changing the same thing one after
     /// another (dragging through colours) undo together.
     public func updateChart(_ id: String, to settings: ChartSettings, actionName: String? = nil) {
-        // Bundle.module is internal to the SwiftPM-generated accessor and
-        // cannot be referenced from a default argument value of a public
-        // function, so resolve the default inside the body instead.
-        let actionName = actionName ?? String(localized: "Change Chart", bundle: .module)
+        // AppResources is internal and cannot be referenced from a default
+        // argument value of a public function, so resolve it in the body.
+        let actionName = actionName ?? String(localized: "Change Chart", bundle: AppResources.bundle)
         guard let chart = activeCharts.first(where: { $0.id == id }), let old = chart.settings, old != settings else { return }
         let field = Self.changedField(old, settings)
         let now = Date()
@@ -144,7 +143,7 @@ extension SpreadsheetDocument {
 
     public func deleteChart(_ id: String) {
         let sheetID = activeSheetID
-        changeCharts(actionName: String(localized: "Delete Chart", bundle: .module)) {
+        changeCharts(actionName: String(localized: "Delete Chart", bundle: AppResources.bundle)) {
             XLSXChartEditor.delete(id, onSheet: sheetID, in: workbook)
         }
         if selectedChartID == id { selectChart(nil) }
@@ -172,7 +171,7 @@ extension SpreadsheetDocument {
             if i < colors.count { s.color = colors[i] }
             return s
         }
-        updateChart(id, to: settings, actionName: String(localized: "Change Chart Data", bundle: .module))
+        updateChart(id, to: settings, actionName: String(localized: "Change Chart Data", bundle: AppResources.bundle))
         return true
     }
 

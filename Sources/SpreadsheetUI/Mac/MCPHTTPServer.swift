@@ -130,7 +130,7 @@ public final class MCPHTTPServer: @unchecked Sendable {
         if case .posix(let code) = error, code == .EADDRINUSE {
             // String(port): %@ keeps the key independent of the integer
             // format specifier Swift would pick for UInt16.
-            return String(localized: "Port \(String(port)) is in use by another app. Choose another port.", bundle: .module)
+            return String(localized: "Port \(String(port)) is in use by another app. Choose another port.", bundle: AppResources.bundle)
         }
         return error.localizedDescription
     }

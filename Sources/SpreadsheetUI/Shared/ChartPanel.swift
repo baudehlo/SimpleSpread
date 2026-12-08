@@ -67,14 +67,14 @@ struct ChartPanel: View {
 
     private func typeSection(_ settings: ChartSettings) -> some View {
         section("Type") {
-            Picker("Type", selection: binding(\.kind, settings, action: String(localized: "Change Chart Type", bundle: .module))) {
+            Picker("Type", selection: binding(\.kind, settings, action: String(localized: "Change Chart Type", bundle: AppResources.bundle))) {
                 ForEach(Self.kinds, id: \.kind) { choice in
                     Label(choice.name, systemImage: choice.symbol).tag(choice.kind)
                 }
             }
             .labelsHidden()
             if ChartSettings.stacks(settings.kind) {
-                Picker("Stacking", selection: binding(\.grouping, settings, action: String(localized: "Change Chart Stacking", bundle: .module))) {
+                Picker("Stacking", selection: binding(\.grouping, settings, action: String(localized: "Change Chart Stacking", bundle: AppResources.bundle))) {
                     Text(settings.kind == .column || settings.kind == .bar ? "Clustered" : "Standard")
                         .tag(SheetChart.Grouping.standard)
                     Text("Stacked").tag(SheetChart.Grouping.stacked)
@@ -124,11 +124,11 @@ struct ChartPanel: View {
                     switch choice {
                     case .automatic: s.title = .automatic
                     case .none: s.title = .none
-                    case .custom: s.title = .text(chart.title ?? String(localized: "Chart Title", bundle: .module))
+                    case .custom: s.title = .text(chart.title ?? String(localized: "Chart Title", bundle: AppResources.bundle))
                     }
-                    document.updateChart(chart.id, to: s, actionName: String(localized: "Change Chart Title", bundle: .module))
+                    document.updateChart(chart.id, to: s, actionName: String(localized: "Change Chart Title", bundle: AppResources.bundle))
                 })) {
-                Text(Bundle.module.localizedString(forKey: "Automatic Title", value: "Automatic", table: nil)).tag(TitleChoice.automatic)
+                Text(AppResources.bundle.localizedString(forKey: "Automatic Title", value: "Automatic", table: nil)).tag(TitleChoice.automatic)
                 Text("None").tag(TitleChoice.none)
                 Text("Custom").tag(TitleChoice.custom)
             }.labelsHidden() }
@@ -136,14 +136,14 @@ struct ChartPanel: View {
                 CommitField(placeholder: "Chart Title", value: text) { newText in
                     var s = settings
                     s.title = newText.isEmpty ? .automatic : .text(newText)
-                    document.updateChart(chart.id, to: s, actionName: String(localized: "Change Chart Title", bundle: .module))
+                    document.updateChart(chart.id, to: s, actionName: String(localized: "Change Chart Title", bundle: AppResources.bundle))
                 }
             }
-            LabeledContent("Legend") { Picker("Legend", selection: binding(\.legend, settings, action: String(localized: "Change Legend", bundle: .module))) {
+            LabeledContent("Legend") { Picker("Legend", selection: binding(\.legend, settings, action: String(localized: "Change Legend", bundle: AppResources.bundle))) {
                 Text("None").tag(SheetChart.LegendPosition?.none)
                 Text("Right").tag(SheetChart.LegendPosition?.some(.right))
-                Text(Bundle.module.localizedString(forKey: "Legend Bottom", value: "Bottom", table: nil)).tag(SheetChart.LegendPosition?.some(.bottom))
-                Text(Bundle.module.localizedString(forKey: "Legend Top", value: "Top", table: nil)).tag(SheetChart.LegendPosition?.some(.top))
+                Text(AppResources.bundle.localizedString(forKey: "Legend Bottom", value: "Bottom", table: nil)).tag(SheetChart.LegendPosition?.some(.bottom))
+                Text(AppResources.bundle.localizedString(forKey: "Legend Top", value: "Top", table: nil)).tag(SheetChart.LegendPosition?.some(.top))
                 Text("Left").tag(SheetChart.LegendPosition?.some(.left))
             }.labelsHidden() }
             if ChartSettings.hasAxes(settings.kind) {
@@ -156,7 +156,7 @@ struct ChartPanel: View {
             Toggle(isOn: Binding(get: { settings.showsDataLabels == true }, set: { on in
                 var s = settings
                 s.showsDataLabels = on
-                document.updateChart(chart.id, to: s, actionName: String(localized: "Change Data Labels", bundle: .module))
+                document.updateChart(chart.id, to: s, actionName: String(localized: "Change Data Labels", bundle: AppResources.bundle))
             })) {
                 Text(settings.showsDataLabels == nil ? "Data labels (some series)" : "Data labels")
             }
@@ -170,7 +170,7 @@ struct ChartPanel: View {
             CommitField(placeholder: "None", value: settings[keyPath: path] ?? "") { text in
                 var s = settings
                 s[keyPath: path] = text.isEmpty ? nil : text
-                document.updateChart(chart.id, to: s, actionName: String(localized: "Change Axis Title", bundle: .module))
+                document.updateChart(chart.id, to: s, actionName: String(localized: "Change Axis Title", bundle: AppResources.bundle))
             }
         }
     }
@@ -185,7 +185,7 @@ struct ChartPanel: View {
                         guard let rgba = RGBAColor(color) else { return }
                         var s = settings
                         s.series[index].color = .rgb(rgba)
-                        document.updateChart(chart.id, to: s, actionName: String(localized: "Change Series Color", bundle: .module))
+                        document.updateChart(chart.id, to: s, actionName: String(localized: "Change Series Color", bundle: AppResources.bundle))
                     }), supportsOpacity: false) {
                     Text(shown?.name ?? "Series \(index + 1)").lineLimit(1)
                 }

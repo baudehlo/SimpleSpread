@@ -90,7 +90,7 @@ public struct DocumentWindowView: View {
         .background(DocumentWindowHook(document: document))
         .focusedSceneValue(\.spreadsheetDocument, document)
         .navigationTitle(document.displayName)
-        .windowSubtitle(document.isReadOnly ? String(localized: "— Reader Mode", bundle: .module) : document.isModified ? String(localized: "— Edited", bundle: .module) : "")
+        .windowSubtitle(document.isReadOnly ? String(localized: "— Reader Mode", bundle: AppResources.bundle) : document.isModified ? String(localized: "— Edited", bundle: AppResources.bundle) : "")
     }
 
     // MARK: Find bar
@@ -119,18 +119,18 @@ public struct DocumentWindowView: View {
             }
             .buttonStyle(.borderless)
             .disabled(document.findMatches.isEmpty)
-            .tip(String(localized: "Previous match (⇧⌘G)", bundle: .module))
+            .tip(String(localized: "Previous match (⇧⌘G)", bundle: AppResources.bundle))
             Button { document.findNext() } label: {
                 Image(systemName: "chevron.down")
             }
             .buttonStyle(.borderless)
             .disabled(document.findMatches.isEmpty)
-            .tip(String(localized: "Next match (⌘G)", bundle: .module))
+            .tip(String(localized: "Next match (⌘G)", bundle: AppResources.bundle))
             Button { closeFind() } label: {
                 Image(systemName: "xmark")
             }
             .buttonStyle(.borderless)
-            .tip(String(localized: "Close (Esc)", bundle: .module))
+            .tip(String(localized: "Close (Esc)", bundle: AppResources.bundle))
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
@@ -211,11 +211,11 @@ public struct DocumentWindowView: View {
     private var historyGroup: some View {
         let undo = document.undoManager
         return HStack(spacing: 2) {
-            toolButton("arrow.uturn.backward", help: undo.canUndo ? String(localized: "Undo \(undo.undoActionName) (⌘Z)", bundle: .module) : String(localized: "Undo (⌘Z)", bundle: .module)) {
+            toolButton("arrow.uturn.backward", help: undo.canUndo ? String(localized: "Undo \(undo.undoActionName) (⌘Z)", bundle: AppResources.bundle) : String(localized: "Undo (⌘Z)", bundle: AppResources.bundle)) {
                 undo.undo()
             }
             .disabled(!undo.canUndo)
-            toolButton("arrow.uturn.forward", help: undo.canRedo ? String(localized: "Redo \(undo.redoActionName) (⇧⌘Z)", bundle: .module) : String(localized: "Redo (⇧⌘Z)", bundle: .module)) {
+            toolButton("arrow.uturn.forward", help: undo.canRedo ? String(localized: "Redo \(undo.redoActionName) (⇧⌘Z)", bundle: AppResources.bundle) : String(localized: "Redo (⇧⌘Z)", bundle: AppResources.bundle)) {
                 undo.redo()
             }
             .disabled(!undo.canRedo)
@@ -227,9 +227,9 @@ public struct DocumentWindowView: View {
                 }
                 refocusGrid()
             }
-            .tip(String(localized: "Format painter: copy this formatting, then select cells to apply it (Esc cancels)", bundle: .module))
+            .tip(String(localized: "Format painter: copy this formatting, then select cells to apply it (Esc cancels)", bundle: AppResources.bundle))
             .disabled(document.isReadOnly)
-            toolButton("eraser", help: String(localized: "Clear formatting (⌘\\)", bundle: .module)) {
+            toolButton("eraser", help: String(localized: "Clear formatting (⌘\\)", bundle: AppResources.bundle)) {
                 document.clearFormattingInSelection()
             }
             .disabled(document.isReadOnly)
@@ -241,15 +241,15 @@ public struct DocumentWindowView: View {
             styleToggle("dollarsign", active: activeStyle.numberFormat == .currency) {
                 document.setNumberFormat(activeStyle.numberFormat == .currency ? .general : .currency)
             }
-            .tip(String(localized: "Format as currency", bundle: .module))
+            .tip(String(localized: "Format as currency", bundle: AppResources.bundle))
             styleToggle("percent", active: activeStyle.numberFormat == .percent) {
                 document.setNumberFormat(activeStyle.numberFormat == .percent ? .general : .percent)
             }
-            .tip(String(localized: "Format as percent", bundle: .module))
-            textButton(".0", arrow: "arrow.left", help: String(localized: "Decrease decimal places", bundle: .module)) {
+            .tip(String(localized: "Format as percent", bundle: AppResources.bundle))
+            textButton(".0", arrow: "arrow.left", help: String(localized: "Decrease decimal places", bundle: AppResources.bundle)) {
                 document.adjustDecimals(by: -1)
             }
-            textButton(".00", arrow: "arrow.right", help: String(localized: "Increase decimal places", bundle: .module)) {
+            textButton(".00", arrow: "arrow.right", help: String(localized: "Increase decimal places", bundle: AppResources.bundle)) {
                 document.adjustDecimals(by: 1)
             }
             numberFormatMenu
@@ -264,16 +264,16 @@ public struct DocumentWindowView: View {
             HStack(spacing: 2) {
                 styleToggle("bold", active: activeStyle.bold) { document.toggleBold() }
                     .keyboardShortcut("b", modifiers: .command)
-                    .tip(String(localized: "Bold (⌘B)", bundle: .module))
+                    .tip(String(localized: "Bold (⌘B)", bundle: AppResources.bundle))
                 styleToggle("italic", active: activeStyle.italic) { document.toggleItalic() }
                     .keyboardShortcut("i", modifiers: .command)
-                    .tip(String(localized: "Italic (⌘I)", bundle: .module))
+                    .tip(String(localized: "Italic (⌘I)", bundle: AppResources.bundle))
                 styleToggle("underline", active: activeStyle.underline) { document.toggleUnderline() }
                     .keyboardShortcut("u", modifiers: .command)
-                    .tip(String(localized: "Underline (⌘U)", bundle: .module))
+                    .tip(String(localized: "Underline (⌘U)", bundle: AppResources.bundle))
                 styleToggle("strikethrough", active: activeStyle.strikethrough) { document.toggleStrikethrough() }
                     .keyboardShortcut("x", modifiers: [.command, .shift])
-                    .tip(String(localized: "Strikethrough (⇧⌘X)", bundle: .module))
+                    .tip(String(localized: "Strikethrough (⇧⌘X)", bundle: AppResources.bundle))
             }
         }
     }
@@ -291,7 +291,7 @@ public struct DocumentWindowView: View {
                     .controlSize(.small)
                     .fixedSize()
             }
-            .tip(String(localized: "Text color", bundle: .module))
+            .tip(String(localized: "Text color", bundle: AppResources.bundle))
             HStack(spacing: 3) {
                 Image(systemName: "drop.fill")
                     .font(.system(size: 11))
@@ -301,7 +301,7 @@ public struct DocumentWindowView: View {
                     .controlSize(.small)
                     .fixedSize()
             }
-            .tip(String(localized: "Fill color", bundle: .module))
+            .tip(String(localized: "Fill color", bundle: AppResources.bundle))
             bordersMenu
         }
     }
@@ -317,7 +317,7 @@ public struct DocumentWindowView: View {
     private var bordersMenu: some View {
         Menu {
             ForEach(DocumentWindowView.borderChoices, id: \.0) { name, preset in
-                Button(Bundle.module.localizedString(forKey: name, value: name, table: nil)) { document.applyBorders(preset) }
+                Button(AppResources.bundle.localizedString(forKey: name, value: name, table: nil)) { document.applyBorders(preset) }
                 if preset == .right || preset == .inside { Divider() }
             }
         } label: {
@@ -327,17 +327,17 @@ public struct DocumentWindowView: View {
         }
         .toolbarMenuStyle()
         .fixedSize()
-        .tip(String(localized: "Borders: click for a bottom border, or choose from the menu", bundle: .module))
+        .tip(String(localized: "Borders: click for a bottom border, or choose from the menu", bundle: AppResources.bundle))
     }
 
     private var alignmentGroup: some View {
         HStack(spacing: 2) {
-            alignButton(.left, icon: "text.alignleft", help: String(localized: "Align left", bundle: .module))
-            alignButton(.center, icon: "text.aligncenter", help: String(localized: "Align center", bundle: .module))
-            alignButton(.right, icon: "text.alignright", help: String(localized: "Align right", bundle: .module))
+            alignButton(.left, icon: "text.alignleft", help: String(localized: "Align left", bundle: AppResources.bundle))
+            alignButton(.center, icon: "text.aligncenter", help: String(localized: "Align center", bundle: AppResources.bundle))
+            alignButton(.right, icon: "text.alignright", help: String(localized: "Align right", bundle: AppResources.bundle))
             verticalAlignMenu
             styleToggle("arrow.turn.down.left", active: activeStyle.wrapText) { document.toggleWrapText() }
-                .tip(String(localized: "Wrap text", bundle: .module))
+                .tip(String(localized: "Wrap text", bundle: AppResources.bundle))
             mergeMenu
         }
     }
@@ -358,7 +358,7 @@ public struct DocumentWindowView: View {
                 Button {
                     document.setVerticalAlignment(alignment)
                 } label: {
-                    Label(Bundle.module.localizedString(forKey: name, value: name, table: nil), systemImage: alignment == current ? "checkmark" : symbol)
+                    Label(AppResources.bundle.localizedString(forKey: name, value: name, table: nil), systemImage: alignment == current ? "checkmark" : symbol)
                 }
             }
         } label: {
@@ -366,7 +366,7 @@ public struct DocumentWindowView: View {
         }
         .toolbarMenuStyle()
         .fixedSize()
-        .tip(String(localized: "Vertical alignment", bundle: .module))
+        .tip(String(localized: "Vertical alignment", bundle: AppResources.bundle))
     }
 
     private var mergeMenu: some View {
@@ -383,7 +383,7 @@ public struct DocumentWindowView: View {
         }
         .toolbarMenuStyle()
         .fixedSize()
-        .tip(String(localized: "Merge & Center (click again to unmerge)", bundle: .module))
+        .tip(String(localized: "Merge & Center (click again to unmerge)", bundle: AppResources.bundle))
     }
 
     /// Excel's Home-tab "Sort & Filter" button: one menu, its icon filled
@@ -395,7 +395,7 @@ public struct DocumentWindowView: View {
                 Button("Sort Z to A", action: command { document.quickSort(ascending: false) })
                 Button("Custom Sort…", action: command { document.isSortPresented = true })
                 Divider()
-                Button(document.activeAutoFilter == nil ? String(localized: "Filter", bundle: .module) : String(localized: "Remove Filter", bundle: .module),
+                Button(document.activeAutoFilter == nil ? String(localized: "Filter", bundle: AppResources.bundle) : String(localized: "Remove Filter", bundle: AppResources.bundle),
                        action: command { document.toggleAutoFilter() })
                 Button("Clear Filters", action: command { document.clearAllFilters() })
                     .disabled(document.activeAutoFilter?.columns.isEmpty ?? true)
@@ -408,7 +408,7 @@ public struct DocumentWindowView: View {
             }
             .toolbarMenuStyle()
             .fixedSize()
-            .tip(String(localized: "Sort & Filter", bundle: .module))
+            .tip(String(localized: "Sort & Filter", bundle: AppResources.bundle))
             autoSumMenu
                 .disabled(document.isReadOnly)
         }
@@ -421,7 +421,7 @@ public struct DocumentWindowView: View {
     private var autoSumMenu: some View {
         Menu {
             ForEach(DocumentWindowView.autoSumFunctions, id: \.1) { name, function in
-                Button(Bundle.module.localizedString(forKey: name, value: name, table: nil), action: command { document.autoSum(function) })
+                Button(AppResources.bundle.localizedString(forKey: name, value: name, table: nil), action: command { document.autoSum(function) })
             }
         } label: {
             Image(systemName: "sum")
@@ -431,7 +431,7 @@ public struct DocumentWindowView: View {
         }
         .toolbarMenuStyle()
         .fixedSize()
-        .tip(String(localized: "AutoSum: total the numbers above or to the left (click the arrow for Average, Count, Max, Min)", bundle: .module))
+        .tip(String(localized: "AutoSum: total the numbers above or to the left (click the arrow for Average, Count, Max, Min)", bundle: AppResources.bundle))
     }
 
     /// Toolbar commands act on committed cells: write any pending typing
@@ -509,7 +509,7 @@ public struct DocumentWindowView: View {
         }
         .toolbarMenuStyle()
         .fixedSize()
-        .tip(String(localized: "Font", bundle: .module))
+        .tip(String(localized: "Font", bundle: AppResources.bundle))
         .accessibilityValue(current)
     }
 
@@ -534,7 +534,7 @@ public struct DocumentWindowView: View {
         }
         .toolbarMenuStyle()
         .fixedSize()
-        .tip(String(localized: "Font size", bundle: .module))
+        .tip(String(localized: "Font size", bundle: AppResources.bundle))
         .accessibilityValue(NumberFormatEngine.generalString(for: current))
     }
 
@@ -557,9 +557,9 @@ public struct DocumentWindowView: View {
                     document.setNumberFormat(format)
                 } label: {
                     if activeStyle.numberFormat == format {
-                        Label(Bundle.module.localizedString(forKey: name, value: name, table: nil), systemImage: "checkmark")
+                        Label(AppResources.bundle.localizedString(forKey: name, value: name, table: nil), systemImage: "checkmark")
                     } else {
-                        Text(Bundle.module.localizedString(forKey: name, value: name, table: nil))
+                        Text(AppResources.bundle.localizedString(forKey: name, value: name, table: nil))
                     }
                 }
             }
@@ -569,17 +569,17 @@ public struct DocumentWindowView: View {
         }
         .toolbarMenuStyle()
         .fixedSize()
-        .tip(String(localized: "Number format", bundle: .module))
+        .tip(String(localized: "Number format", bundle: AppResources.bundle))
         .accessibilityValue(currentFormatName)
     }
 
     private var currentFormatName: String {
         let current = activeStyle.numberFormat
         if let match = DocumentWindowView.formatChoices.first(where: { $0.1 == current }) {
-            return Bundle.module.localizedString(forKey: match.0, value: match.0, table: nil)
+            return AppResources.bundle.localizedString(forKey: match.0, value: match.0, table: nil)
         }
-        if current.isDateTime { return String(localized: "Date", bundle: .module) }
-        return String(localized: "Custom", bundle: .module)
+        if current.isDateTime { return String(localized: "Date", bundle: AppResources.bundle) }
+        return String(localized: "Custom", bundle: AppResources.bundle)
     }
 
     private var textColorBinding: Binding<Color> {
@@ -587,7 +587,7 @@ public struct DocumentWindowView: View {
             colorFrom(activeStyle.textColor) ?? Color.text
         } set: { newColor in
             let rgba = rgbaFrom(newColor)
-            document.applyStyleToSelection(String(localized: "Text Color", bundle: .module)) { $0.textColor = rgba }
+            document.applyStyleToSelection(String(localized: "Text Color", bundle: AppResources.bundle)) { $0.textColor = rgba }
         }
     }
 
@@ -596,7 +596,7 @@ public struct DocumentWindowView: View {
             colorFrom(activeStyle.fillColor) ?? Color.textBackground
         } set: { newColor in
             let rgba = rgbaFrom(newColor)
-            document.applyStyleToSelection(String(localized: "Fill Color", bundle: .module)) { $0.fillColor = rgba }
+            document.applyStyleToSelection(String(localized: "Fill Color", bundle: AppResources.bundle)) { $0.fillColor = rgba }
         }
     }
 
@@ -675,7 +675,7 @@ public struct DocumentWindowView: View {
             .buttonStyle(.borderless)
             .padding(.horizontal, 8)
             .disabled(document.isReadOnly)
-            .tip(String(localized: "Add sheet", bundle: .module))
+            .tip(String(localized: "Add sheet", bundle: AppResources.bundle))
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 1) {
@@ -704,7 +704,7 @@ public struct DocumentWindowView: View {
                 Image(systemName: "minus.magnifyingglass")
             }
             .buttonStyle(.borderless)
-            .tip(String(localized: "Zoom out (⌘-)", bundle: .module))
+            .tip(String(localized: "Zoom out (⌘-)", bundle: AppResources.bundle))
 
             Menu {
                 ForEach(SpreadsheetDocument.zoomPresets, id: \.self) { preset in
@@ -720,7 +720,7 @@ public struct DocumentWindowView: View {
             }
             .toolbarMenuStyle()
             .fixedSize()
-            .tip(String(localized: "Zoom level", bundle: .module))
+            .tip(String(localized: "Zoom level", bundle: AppResources.bundle))
         .accessibilityValue("\(Int((document.zoomLevel * 100).rounded()))%")
 
             Button {
@@ -729,7 +729,7 @@ public struct DocumentWindowView: View {
                 Image(systemName: "plus.magnifyingglass")
             }
             .buttonStyle(.borderless)
-            .tip(String(localized: "Zoom in (⌘+)", bundle: .module))
+            .tip(String(localized: "Zoom in (⌘+)", bundle: AppResources.bundle))
         }
     }
 
@@ -779,9 +779,9 @@ public struct DocumentWindowView: View {
         if stats.numericCount > 1 {
             let sum = NumberFormatEngine.generalString(for: stats.sum)
             let avg = stats.average.map { NumberFormatEngine.generalString(for: ($0 * 1e9).rounded() / 1e9) } ?? ""
-            text = String(localized: "Sum: \(sum)   Avg: \(avg)   Count: \(stats.count)", bundle: .module)
+            text = String(localized: "Sum: \(sum)   Avg: \(avg)   Count: \(stats.count)", bundle: AppResources.bundle)
         } else if stats.count > 1 {
-            text = String(localized: "Count: \(stats.count)", bundle: .module)
+            text = String(localized: "Count: \(stats.count)", bundle: AppResources.bundle)
         } else {
             text = ""
         }

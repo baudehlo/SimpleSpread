@@ -421,48 +421,48 @@ struct SheetChartView: View {
             switch s.kind {
             case .column, .pie, .doughnut:
                 if clustered {
-                    BarMark(x: .value(String(localized: "Category", bundle: .module), p.key), y: .value(String(localized: "Value", bundle: .module), p.value))
-                        .foregroundStyle(by: .value(String(localized: "Series", bundle: .module), s.name))
-                        .position(by: .value(String(localized: "Series", bundle: .module), s.name))
+                    BarMark(x: .value(String(localized: "Category", bundle: AppResources.bundle), p.key), y: .value(String(localized: "Value", bundle: AppResources.bundle), p.value))
+                        .foregroundStyle(by: .value(String(localized: "Series", bundle: AppResources.bundle), s.name))
+                        .position(by: .value(String(localized: "Series", bundle: AppResources.bundle), s.name))
                         .annotation(position: .top) { dataLabel(p.shown, s.showsLabels) }
                 } else {
-                    BarMark(x: .value(String(localized: "Category", bundle: .module), p.key), y: .value(String(localized: "Value", bundle: .module), p.value), width: .ratio(0.6),
+                    BarMark(x: .value(String(localized: "Category", bundle: AppResources.bundle), p.key), y: .value(String(localized: "Value", bundle: AppResources.bundle), p.value), width: .ratio(0.6),
                             stacking: stacking)
-                        .foregroundStyle(by: .value(String(localized: "Series", bundle: .module), s.name))
+                        .foregroundStyle(by: .value(String(localized: "Series", bundle: AppResources.bundle), s.name))
                 }
             case .bar:
                 if clustered {
-                    BarMark(x: .value(String(localized: "Value", bundle: .module), p.value), y: .value(String(localized: "Category", bundle: .module), p.key))
-                        .foregroundStyle(by: .value(String(localized: "Series", bundle: .module), s.name))
-                        .position(by: .value(String(localized: "Series", bundle: .module), s.name))
+                    BarMark(x: .value(String(localized: "Value", bundle: AppResources.bundle), p.value), y: .value(String(localized: "Category", bundle: AppResources.bundle), p.key))
+                        .foregroundStyle(by: .value(String(localized: "Series", bundle: AppResources.bundle), s.name))
+                        .position(by: .value(String(localized: "Series", bundle: AppResources.bundle), s.name))
                         .annotation(position: .trailing) { dataLabel(p.shown, s.showsLabels) }
                 } else {
-                    BarMark(x: .value(String(localized: "Value", bundle: .module), p.value), y: .value(String(localized: "Category", bundle: .module), p.key), height: .ratio(0.6),
+                    BarMark(x: .value(String(localized: "Value", bundle: AppResources.bundle), p.value), y: .value(String(localized: "Category", bundle: AppResources.bundle), p.key), height: .ratio(0.6),
                             stacking: stacking)
-                        .foregroundStyle(by: .value(String(localized: "Series", bundle: .module), s.name))
+                        .foregroundStyle(by: .value(String(localized: "Series", bundle: AppResources.bundle), s.name))
                 }
             case .line:
-                LineMark(x: .value(String(localized: "Position", bundle: .module), p.x), y: .value(String(localized: "Value", bundle: .module), p.value))
-                    .foregroundStyle(by: .value(String(localized: "Series", bundle: .module), s.name))
+                LineMark(x: .value(String(localized: "Position", bundle: AppResources.bundle), p.x), y: .value(String(localized: "Value", bundle: AppResources.bundle), p.value))
+                    .foregroundStyle(by: .value(String(localized: "Series", bundle: AppResources.bundle), s.name))
                     .lineStyle(StrokeStyle(lineWidth: 2.25, lineCap: .round, lineJoin: .round))
                 if s.showsMarkers || s.showsLabels {
-                    PointMark(x: .value(String(localized: "Position", bundle: .module), p.x), y: .value(String(localized: "Value", bundle: .module), p.value))
-                        .foregroundStyle(by: .value(String(localized: "Series", bundle: .module), s.name))
+                    PointMark(x: .value(String(localized: "Position", bundle: AppResources.bundle), p.x), y: .value(String(localized: "Value", bundle: AppResources.bundle), p.value))
+                        .foregroundStyle(by: .value(String(localized: "Series", bundle: AppResources.bundle), s.name))
                         .symbolSize(s.showsMarkers ? 24 : 0)
                         .annotation(position: .top) { dataLabel(p.shown, s.showsLabels) }
                 }
             case .area:
-                AreaMark(x: .value(String(localized: "Position", bundle: .module), p.x), y: .value(String(localized: "Value", bundle: .module), p.value), stacking: stacking)
-                    .foregroundStyle(by: .value(String(localized: "Series", bundle: .module), s.name))
+                AreaMark(x: .value(String(localized: "Position", bundle: AppResources.bundle), p.x), y: .value(String(localized: "Value", bundle: AppResources.bundle), p.value), stacking: stacking)
+                    .foregroundStyle(by: .value(String(localized: "Series", bundle: AppResources.bundle), s.name))
                     .opacity(chart.grouping == .standard ? 0.75 : 1)
             case .scatter:
                 if s.showsLine {
                     LineMark(x: .value("X", p.x), y: .value("Y", p.value))
-                        .foregroundStyle(by: .value(String(localized: "Series", bundle: .module), s.name))
+                        .foregroundStyle(by: .value(String(localized: "Series", bundle: AppResources.bundle), s.name))
                 }
                 if s.showsMarkers {
                     PointMark(x: .value("X", p.x), y: .value("Y", p.value))
-                        .foregroundStyle(by: .value(String(localized: "Series", bundle: .module), s.name))
+                        .foregroundStyle(by: .value(String(localized: "Series", bundle: AppResources.bundle), s.name))
                         .symbolSize(28)
                         .annotation(position: .top) { dataLabel(p.shown, s.showsLabels) }
                 }
@@ -483,10 +483,10 @@ struct SheetChartView: View {
         if let s = plotted.series.first {
             let points = s.points.filter { $0.value > 0 }
             Chart(points) { p in
-                SectorMark(angle: .value(String(localized: "Value", bundle: .module), p.value),
+                SectorMark(angle: .value(String(localized: "Value", bundle: AppResources.bundle), p.value),
                            innerRadius: chart.kind == .doughnut ? .ratio(0.5) : .ratio(0),
                            angularInset: 0.75)
-                    .foregroundStyle(by: .value(String(localized: "Category", bundle: .module), p.label))
+                    .foregroundStyle(by: .value(String(localized: "Category", bundle: AppResources.bundle), p.label))
                     .annotation(position: .overlay) {
                         if s.showsLabels { dataLabel(p.value, true).foregroundStyle(.white) }
                     }
@@ -606,10 +606,10 @@ struct PlottedChart {
 
         var names: [String: Int] = [:]
         series = chart.series.enumerated().map { index, s in
-            var name = s.name.isEmpty ? String(localized: "Series \(index + 1)", bundle: .module) : s.name
+            var name = s.name.isEmpty ? String(localized: "Series \(index + 1)", bundle: AppResources.bundle) : s.name
             let seen = names[name, default: 0]
             names[name] = seen + 1
-            if seen > 0 { name += String(localized: " (\(seen + 1))", bundle: .module) }
+            if seen > 0 { name += String(localized: " (\(seen + 1))", bundle: AppResources.bundle) }
             let points = s.values.enumerated().compactMap { i, value -> Point? in
                 guard let value, value.isFinite else { return nil }
                 let x = s.kind == .scatter ? (i < s.xValues.count ? s.xValues[i] : nil) : Double(i)
@@ -643,7 +643,7 @@ struct PlottedChart {
             let n = seen[p.label, default: 0]
             seen[p.label] = n + 1
             guard n > 0 else { return p }
-            return Point(id: p.id, key: p.key, x: p.x, value: p.value, shown: p.shown, label: String(localized: "\(p.label) (\(n + 1))", bundle: .module),
+            return Point(id: p.id, key: p.key, x: p.x, value: p.value, shown: p.shown, label: String(localized: "\(p.label) (\(n + 1))", bundle: AppResources.bundle),
                          color: p.color)
         }
     }
