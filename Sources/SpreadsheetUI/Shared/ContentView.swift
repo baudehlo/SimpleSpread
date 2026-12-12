@@ -202,7 +202,7 @@ public struct DocumentWindowView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
         }
-        .overlay { ToolbarClickRelay() }
+        .modifier(FormatBarClickRelay())
     }
 
     private var toolbarDivider: some View {
@@ -797,6 +797,12 @@ public struct DocumentWindowView: View {
 /// control under the pointer. Relay real mouse clicks to the deepest matching
 /// AppKit control so the toolbar remains usable with a mouse or trackpad.
 #if os(macOS)
+private struct FormatBarClickRelay: ViewModifier {
+    @ViewBuilder func body(content: Content) -> some View {
+        content.overlay { ToolbarClickRelay() }
+    }
+}
+
 private struct ToolbarClickRelay: NSViewRepresentable {
     final class RelayView: NSView {
         override func mouseDown(with event: NSEvent) {
@@ -830,6 +836,10 @@ private struct ToolbarClickRelay: NSViewRepresentable {
 
     func makeNSView(context: Context) -> RelayView { RelayView() }
     func updateNSView(_ view: RelayView, context: Context) {}
+}
+#else
+private struct FormatBarClickRelay: ViewModifier {
+    func body(content: Content) -> some View { content }
 }
 #endif
 
