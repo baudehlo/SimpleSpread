@@ -202,6 +202,7 @@ public struct DocumentWindowView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
         }
+        .modifier(FormatBarClickRelay())
     }
 
     private var toolbarDivider: some View {
@@ -790,6 +791,57 @@ public struct DocumentWindowView: View {
             .foregroundStyle(.secondary)
     }
 }
+
+/// SwiftUI's AppKit controls in the format bar are exposed to accessibility,
+/// but some macOS versions hit-test the hosting scroll view instead of the
+/// control under the pointer. Relay real mouse clicks to the deepest matching
+/// AppKit control so the toolbar remains usable with a mouse or trackpad.
+#if os(macOS)
+private struct FormatBarClickRelay: ViewModifier {
+    @ViewBuilder func body(content: Content) -> some View {
+        content.overlay { ToolbarClickRelay() }
+    }
+}
+
+private struct ToolbarClickRelay: NSViewRepresentable {
+    final class RelayView: NSView {
+        override func mouseDown(with event: NSEvent) {
+            let point = event.locationInWindow
+            guard let control = deepestControl(at: point) else {
+                super.mouseDown(with: event)
+                return
+            }
+            control.performClick(nil)
+        }
+
+        private func deepestControl(at point: NSPoint) -> NSControl? {
+            guard let content = window?.contentView else { return nil }
+            var result: NSControl?
+            var smallestArea = CGFloat.greatestFiniteMagnitude
+
+            func visit(_ view: NSView) {
+                if let control = view as? NSControl {
+                    let frame = control.convert(control.bounds, to: nil)
+                    if frame.contains(point), frame.width * frame.height < smallestArea {
+                        result = control
+                        smallestArea = frame.width * frame.height
+                    }
+                }
+                view.subviews.forEach(visit)
+            }
+            visit(content)
+            return result
+        }
+    }
+
+    func makeNSView(context: Context) -> RelayView { RelayView() }
+    func updateNSView(_ view: RelayView, context: Context) {}
+}
+#else
+private struct FormatBarClickRelay: ViewModifier {
+    func body(content: Content) -> some View { content }
+}
+#endif
 
 /// The toolbar's font list: common Mac fonts plus the usual Office ones,
 /// keeping only those installed (Office fonts appear once Microsoft Office
