@@ -47,6 +47,8 @@ mkdir -p "${CONTENTS}/MacOS" "${CONTENTS}/Resources"
 cp ".build/release/${BINARY_NAME}" "${CONTENTS}/MacOS/${BINARY_NAME}"
 cp AppIcon.icns "${CONTENTS}/Resources/AppIcon.icns"
 
+"${SCRIPT_DIR}/embed-localizations.sh" "$APP_DIR" ".build/release"
+
 "${SCRIPT_DIR}/write-info-plist.sh" "$APP_DIR" "$VERSION"
 
 echo "==> Embedding Sparkle..."

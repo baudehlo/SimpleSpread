@@ -56,7 +56,7 @@ extension SpreadsheetDocument {
         let range = selection.range
         let thin = BorderLine(.thin, color: color)
         let medium = BorderLine(.medium, color: color)
-        applyStyleToSelectionAt("Borders") { address, style in
+        applyStyleToSelectionAt(String(localized: "Borders", bundle: AppResources.bundle)) { address, style in
             let top = address.row == range.start.row
             let bottom = address.row == range.end.row
             let left = address.column == range.start.column
@@ -138,15 +138,15 @@ extension SpreadsheetDocument {
         }.sorted()
         if !discarded.isEmpty {
             let selection = self.selection
-            guard askToConfirm("Merging cells only keeps the upper-left value and discards other values.",
-                               "", "Merge", retry: { [weak self] in
+            guard askToConfirm(String(localized: "Merging cells only keeps the upper-left value and discards other values.", bundle: AppResources.bundle),
+                               "", String(localized: "Merge", bundle: AppResources.bundle), retry: { [weak self] in
                                    self?.selection = selection
                                    self?.mergeSelection(kind)
                                }) else { return }
         }
         withUndoGroup {
             var centred: [StyleSnapshot] = []
-            changeCellsAndLayout("Merge Cells", cells: discarded) {
+            changeCellsAndLayout(String(localized: "Merge Cells", bundle: AppResources.bundle), cells: discarded) {
                 sheet.mergedRanges.removeAll { $0.intersects(range) }
                 sheet.mergedRanges.append(contentsOf: targets)
                 for address in discarded {
@@ -158,7 +158,7 @@ extension SpreadsheetDocument {
                     }
                 }
             }
-            registerStyleUndo(centred, sheetID: sheet.id, actionName: "Merge Cells")
+            registerStyleUndo(centred, sheetID: sheet.id, actionName: String(localized: "Merge Cells", bundle: AppResources.bundle))
         }
         selection.select(range: range, active: range.start)
     }
@@ -168,7 +168,7 @@ extension SpreadsheetDocument {
         let range = selection.range
         let sheet = activeSheet
         guard sheet.mergedRanges.contains(where: { $0.intersects(range) }) else { return }
-        changeCellsAndLayout("Unmerge Cells", cells: []) {
+        changeCellsAndLayout(String(localized: "Unmerge Cells", bundle: AppResources.bundle), cells: []) {
             sheet.mergedRanges.removeAll { $0.intersects(range) }
         }
     }
@@ -209,7 +209,7 @@ extension SpreadsheetDocument {
 
     public func hideRows(_ rows: ClosedRange<Int>) {
         guard !refuseIfReadOnly() else { return }
-        changeCellsAndLayout(rows.count == 1 ? "Hide Row" : "Hide Rows", cells: []) {
+        changeCellsAndLayout(rows.count == 1 ? String(localized: "Hide Row", bundle: AppResources.bundle) : String(localized: "Hide Rows", bundle: AppResources.bundle), cells: []) {
             activeSheet.hiddenRows.formUnion(rows)
         }
     }
@@ -217,7 +217,7 @@ extension SpreadsheetDocument {
     public func unhideRows(_ rows: ClosedRange<Int>) {
         guard !refuseIfReadOnly() else { return }
         guard activeSheet.hiddenRows.contains(where: rows.contains) else { return }
-        changeCellsAndLayout("Unhide Rows", cells: []) {
+        changeCellsAndLayout(String(localized: "Unhide Rows", bundle: AppResources.bundle), cells: []) {
             activeSheet.hiddenRows.subtract(rows)
         }
     }
@@ -226,7 +226,7 @@ extension SpreadsheetDocument {
 
     public func hideColumns(_ columns: ClosedRange<Int>) {
         guard !refuseIfReadOnly() else { return }
-        changeCellsAndLayout(columns.count == 1 ? "Hide Column" : "Hide Columns", cells: []) {
+        changeCellsAndLayout(columns.count == 1 ? String(localized: "Hide Column", bundle: AppResources.bundle) : String(localized: "Hide Columns", bundle: AppResources.bundle), cells: []) {
             activeSheet.hiddenColumns.formUnion(columns)
         }
     }
@@ -234,7 +234,7 @@ extension SpreadsheetDocument {
     public func unhideColumns(_ columns: ClosedRange<Int>) {
         guard !refuseIfReadOnly() else { return }
         guard activeSheet.hiddenColumns.contains(where: columns.contains) else { return }
-        changeCellsAndLayout("Unhide Columns", cells: []) {
+        changeCellsAndLayout(String(localized: "Unhide Columns", bundle: AppResources.bundle), cells: []) {
             activeSheet.hiddenColumns.subtract(columns)
         }
     }
@@ -273,8 +273,8 @@ extension SpreadsheetDocument {
         guard !refuseIfPivot(body) else { return }
         let sheet = activeSheet
         if sheet.mergedRanges.contains(where: { $0.intersects(body) }) {
-            notice = DocumentNotice(message: "Merged cells can’t be sorted.",
-                                    detail: "Unmerge the cells in the range, then sort again.")
+            notice = DocumentNotice(message: String(localized: "Merged cells can’t be sorted.", bundle: AppResources.bundle),
+                                    detail: String(localized: "Unmerge the cells in the range, then sort again.", bundle: AppResources.bundle))
             return
         }
         // Rows past the data are blank and blanks sort last, so a whole-column
@@ -283,7 +283,7 @@ extension SpreadsheetDocument {
         sorted.end.row = min(body.end.row, max(body.start.row, sheet.usedRange?.end.row ?? body.start.row))
         let moves = WorkbookOperations.sortedCells(of: sorted, in: sheet, keys: keys)
         // Only the cells that move change, so only they need snapshots.
-        changeCellsAndLayout("Sort", cells: moves.map(\.0)) {
+        changeCellsAndLayout(String(localized: "Sort", bundle: AppResources.bundle), cells: moves.map(\.0)) {
             guard !moves.isEmpty else { return }
             let snaps = moves.map { CellSnapshot(sheetID: sheet.id, address: $0.0, cell: $0.1) }
             restore(snaps)
@@ -311,7 +311,7 @@ extension SpreadsheetDocument {
     public func toggleAutoFilter() {
         let sheet = activeSheet
         if let filter = sheet.autoFilter {
-            changeCellsAndLayout("Remove Filter", cells: []) {
+            changeCellsAndLayout(String(localized: "Remove Filter", bundle: AppResources.bundle), cells: []) {
                 if let rows = filter.dataRows { sheet.hiddenRows.subtract(rows) }
                 sheet.autoFilter = nil
             }
@@ -320,12 +320,12 @@ extension SpreadsheetDocument {
         let range = selection.range.isSingleCell
             ? sheet.currentRegion(around: selection.activeCell) : selection.range
         guard !(range.isSingleCell && sheet.value(at: range.start).isEmpty) else {
-            notice = DocumentNotice(message: "Select a cell in your data first.",
-                                    detail: "The filter goes on the block of data around the selected cell.")
+            notice = DocumentNotice(message: String(localized: "Select a cell in your data first.", bundle: AppResources.bundle),
+                                    detail: String(localized: "The filter goes on the block of data around the selected cell.", bundle: AppResources.bundle))
             return
         }
         guard !refuseIfPivot(range) else { return }
-        changeCellsAndLayout("Filter", cells: []) {
+        changeCellsAndLayout(String(localized: "Filter", bundle: AppResources.bundle), cells: []) {
             sheet.autoFilter = AutoFilter(range: range)
             workbook.applyAutoFilter(onSheetID: sheet.id)
         }
@@ -335,7 +335,7 @@ extension SpreadsheetDocument {
     public func setColumnFilter(_ columnOffset: Int, _ criteria: ColumnFilter?) {
         let sheet = activeSheet
         guard sheet.autoFilter != nil else { return }
-        changeCellsAndLayout(criteria == nil ? "Clear Filter" : "Filter", cells: []) {
+        changeCellsAndLayout(criteria == nil ? String(localized: "Clear Filter", bundle: AppResources.bundle) : String(localized: "Filter", bundle: AppResources.bundle), cells: []) {
             sheet.autoFilter?.columns[columnOffset] = (criteria?.isActive == true) ? criteria : nil
             workbook.applyAutoFilter(onSheetID: sheet.id)
         }
@@ -344,7 +344,7 @@ extension SpreadsheetDocument {
     public func clearAllFilters() {
         let sheet = activeSheet
         guard let filter = sheet.autoFilter, !filter.columns.isEmpty else { return }
-        changeCellsAndLayout("Clear Filters", cells: []) {
+        changeCellsAndLayout(String(localized: "Clear Filters", bundle: AppResources.bundle), cells: []) {
             sheet.autoFilter?.columns = [:]
             workbook.applyAutoFilter(onSheetID: sheet.id)
         }
@@ -354,7 +354,7 @@ extension SpreadsheetDocument {
     public func reapplyAutoFilter() {
         let sheet = activeSheet
         guard sheet.autoFilter != nil else { return }
-        changeCellsAndLayout("Reapply Filter", cells: []) {
+        changeCellsAndLayout(String(localized: "Reapply Filter", bundle: AppResources.bundle), cells: []) {
             workbook.applyAutoFilter(onSheetID: sheet.id)
         }
     }

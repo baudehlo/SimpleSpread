@@ -144,6 +144,7 @@ jobs:
           cp ".build/release/${BINARY_NAME}" "${CONTENTS}/MacOS/${BINARY_NAME}"
           cp AppIcon.icns "${CONTENTS}/Resources/AppIcon.icns"
 
+          ./scripts/embed-localizations.sh "$APP_DIR" ".build/release"
           ./scripts/write-info-plist.sh "$APP_DIR" "$VERSION"
 
       - name: Embed Sparkle

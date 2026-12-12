@@ -33,8 +33,8 @@ public enum LoadPhase: Sendable {
 
     var title: String {
         switch self {
-        case .reading: return "Reading…"
-        case .calculating: return "Calculating formulas…"
+        case .reading: return String(localized: "Reading…", bundle: AppResources.bundle)
+        case .calculating: return String(localized: "Calculating formulas…", bundle: AppResources.bundle)
         }
     }
 }
@@ -55,7 +55,7 @@ enum FileLoader {
 
         let cancellation = TaskCancellation()
         let progress = TaskProgress(fileName: url.lastPathComponent, title: LoadPhase.reading.title)
-        let session = ProgressSession(progress: progress, panelTitle: "Opening \(url.lastPathComponent)",
+        let session = ProgressSession(progress: progress, panelTitle: String(localized: "Opening \(url.lastPathComponent)", bundle: AppResources.bundle),
                                       window: nil)
         // Formula calculation can't stop part-way, so Cancel closes the panel
         // at once and the finished load is thrown away.
@@ -106,7 +106,7 @@ enum FileLoader {
             completion(SpreadsheetDocument.make(from: loaded, url: url))
         case .failure(let error):
             if error is CancellationError { return }
-            Alerts.show("Could not open \(url.lastPathComponent)", detail: error.localizedDescription)
+            Alerts.show(String(localized: "Could not open \(url.lastPathComponent)", bundle: AppResources.bundle), detail: error.localizedDescription)
         }
     }
 }

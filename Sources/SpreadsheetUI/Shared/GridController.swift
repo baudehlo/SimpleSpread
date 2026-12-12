@@ -475,8 +475,8 @@ final class GridController {
 
     /// "Open Link" and "Copy Link" for a link cell's context menu.
     func linkMenuItems(for url: URL) -> [MenuItem] {
-        [MenuItem(title: "Open Link") { LinkOpener.open(url) },
-         MenuItem(title: "Copy Link") { SystemPasteboard.write(text: url.absoluteString) }]
+        [MenuItem(title: String(localized: "Open Link", bundle: AppResources.bundle)) { LinkOpener.open(url) },
+         MenuItem(title: String(localized: "Copy Link", bundle: AppResources.bundle)) { SystemPasteboard.write(text: url.absoluteString) }]
     }
 
     /// The menu for a right-click (or long press) on a row or column
@@ -502,16 +502,16 @@ final class GridController {
                 stateChanged()
             }
             let start = range.start.row, end = range.end.row, count = range.rowCount
-            let noun = count == 1 ? "Row" : "\(count) Rows"
-            var hide = [act("Hide \(noun)") { $0.hideRows(start...end) }]
+            let noun = count == 1 ? String(localized: "Row", bundle: AppResources.bundle) : String(localized: "\(count) Rows", bundle: AppResources.bundle)
+            var hide = [act(String(localized: "Hide \(noun)", bundle: AppResources.bundle)) { $0.hideRows(start...end) }]
             // Unhide covers the rows around a gap: select rows 3–6 to show 4–5.
             if document.activeSheet.hiddenRows.contains(where: (start...end).contains) {
-                hide.append(act("Unhide Rows") { $0.unhideRows(start...end) })
+                hide.append(act(String(localized: "Unhide Rows", bundle: AppResources.bundle)) { $0.unhideRows(start...end) })
             }
             return [
-                [act("Insert \(noun) Above") { $0.insertRows(at: start, count: count) },
-                 act("Insert \(noun) Below") { $0.insertRows(at: end + 1, count: count) }],
-                [act("Delete \(noun)", destructive: true) { $0.deleteRows(at: start, count: count) }],
+                [act(String(localized: "Insert \(noun) Above", bundle: AppResources.bundle)) { $0.insertRows(at: start, count: count) },
+                 act(String(localized: "Insert \(noun) Below", bundle: AppResources.bundle)) { $0.insertRows(at: end + 1, count: count) }],
+                [act(String(localized: "Delete \(noun)", bundle: AppResources.bundle), destructive: true) { $0.deleteRows(at: start, count: count) }],
                 hide,
             ]
         }
@@ -524,16 +524,16 @@ final class GridController {
             stateChanged()
         }
         let start = range.start.column, end = range.end.column, count = range.columnCount
-        let noun = count == 1 ? "Column" : "\(count) Columns"
-        var hide = [act("Hide \(noun)", resizes: true) { $0.hideColumns(start...end) }]
+        let noun = count == 1 ? String(localized: "Column", bundle: AppResources.bundle) : String(localized: "\(count) Columns", bundle: AppResources.bundle)
+        var hide = [act(String(localized: "Hide \(noun)", bundle: AppResources.bundle), resizes: true) { $0.hideColumns(start...end) }]
         // Unhide covers the columns around a gap: select B–E to show C–D.
         if document.activeSheet.hiddenColumns.contains(where: (start...end).contains) {
-            hide.append(act("Unhide Columns", resizes: true) { $0.unhideColumns(start...end) })
+            hide.append(act(String(localized: "Unhide Columns", bundle: AppResources.bundle), resizes: true) { $0.unhideColumns(start...end) })
         }
         return [
-            [act("Insert \(noun) Left") { $0.insertColumns(at: start, count: count) },
-             act("Insert \(noun) Right") { $0.insertColumns(at: end + 1, count: count) }],
-            [act("Delete \(noun)", destructive: true) { $0.deleteColumns(at: start, count: count) }],
+            [act(String(localized: "Insert \(noun) Left", bundle: AppResources.bundle)) { $0.insertColumns(at: start, count: count) },
+             act(String(localized: "Insert \(noun) Right", bundle: AppResources.bundle)) { $0.insertColumns(at: end + 1, count: count) }],
+            [act(String(localized: "Delete \(noun)", bundle: AppResources.bundle), destructive: true) { $0.deleteColumns(at: start, count: count) }],
             hide,
         ]
     }
@@ -546,11 +546,11 @@ final class GridController {
         stateChanged()
         let id = hit.chart.id
         return [
-            [MenuItem(title: "Edit Chart…") { [weak self] in
+            [MenuItem(title: String(localized: "Edit Chart…", bundle: AppResources.bundle)) { [weak self] in
                 self?.document?.isChartPanelVisible = true
             }],
-            [MenuItem(title: "Copy Chart") { [weak self] in self?.copy() },
-             MenuItem(title: "Delete Chart", destructive: true) { [weak self] in
+            [MenuItem(title: String(localized: "Copy Chart", bundle: AppResources.bundle)) { [weak self] in self?.copy() },
+             MenuItem(title: String(localized: "Delete Chart", bundle: AppResources.bundle), destructive: true) { [weak self] in
                  self?.document?.deleteChart(id)
                  self?.stateChanged()
              }],
@@ -822,13 +822,13 @@ final class GridController {
     var accessibilitySummary: String? {
         guard let document else { return nil }
         if let chart = document.selectedChart {
-            return "Selected " + Self.accessibilityDescription(of: chart, in: document)
+            return String(localized: "Selected \(Self.accessibilityDescription(of: chart, in: document))", bundle: AppResources.bundle)
         }
         let range = document.selection.range
         let active = document.selection.activeCell
         let shown = document.displayString(at: active)
-        let place = range.isSingleCell ? active.a1 : "\(range.a1), active cell \(active.a1)"
-        return shown.isEmpty ? place : "\(place), \(shown)"
+        let place = range.isSingleCell ? active.a1 : String(localized: "\(range.a1), active cell \(active.a1)", bundle: AppResources.bundle)
+        return shown.isEmpty ? place : String(localized: "\(place), \(shown)", bundle: AppResources.bundle)
     }
 
     /// The charts on screen, for VoiceOver: what each is, and where (view
@@ -845,17 +845,32 @@ final class GridController {
 
     /// "Chart: Sales by region, column chart, 3 series, data Sales!A1:D7."
     static func accessibilityDescription(of chart: SheetChart, in document: SpreadsheetDocument) -> String {
-        var parts = ["Chart" + (chart.title.map { ": \($0)" } ?? "")]
+        var parts = [chart.title.map { String(localized: "Chart: \($0)", bundle: AppResources.bundle) } ?? String(localized: "Chart", bundle: AppResources.bundle)]
         if let unsupported = chart.unsupported {
             parts.append(unsupported.lowercased())
         } else if let kind = chart.kind {
-            parts.append("\(kind.rawValue) chart")
-            parts.append(chart.series.count == 1 ? "1 series" : "\(chart.series.count) series")
+            // VoiceOver reads the kind lowercased ("column chart"), matching
+            // the format this description documents; the Chart panel keeps Title Case.
+            parts.append(Self.chartKindName(kind).lowercased())
+            parts.append(chart.series.count == 1 ? String(localized: "1 series", bundle: AppResources.bundle) : String(localized: "\(chart.series.count) series", bundle: AppResources.bundle))
         }
         if let range = chart.settings?.dataRange(in: document.workbook) {
-            parts.append("data " + range.formula.replacingOccurrences(of: "$", with: ""))
+            parts.append(String(localized: "data \(range.formula.replacingOccurrences(of: "$", with: ""))", bundle: AppResources.bundle))
         }
         return parts.joined(separator: ", ")
+    }
+
+    /// A chart kind's name, as the Chart panel shows it.
+    static func chartKindName(_ kind: SheetChart.Kind) -> String {
+        switch kind {
+        case .column: return String(localized: "Column Chart", bundle: AppResources.bundle)
+        case .bar: return String(localized: "Bar Chart", bundle: AppResources.bundle)
+        case .line: return String(localized: "Line Chart", bundle: AppResources.bundle)
+        case .area: return String(localized: "Area Chart", bundle: AppResources.bundle)
+        case .pie: return String(localized: "Pie Chart", bundle: AppResources.bundle)
+        case .doughnut: return String(localized: "Doughnut Chart", bundle: AppResources.bundle)
+        case .scatter: return String(localized: "Scatter Chart", bundle: AppResources.bundle)
+        }
     }
 
     // MARK: Edit actions

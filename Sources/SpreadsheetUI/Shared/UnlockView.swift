@@ -15,7 +15,7 @@ struct ReaderModeBanner: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             if license.isUnlockAvailable {
-                Button(license.status == .trialAvailable ? "Start Free Trial…" : "Unlock…") {
+                Button(license.status == .trialAvailable ? String(localized: "Start Free Trial…", bundle: AppResources.bundle) : String(localized: "Unlock…", bundle: AppResources.bundle)) {
                     license.presentUnlock()
                 }
                 .controlSize(.small)
@@ -30,11 +30,11 @@ struct ReaderModeBanner: View {
     }
 
     private var message: String {
-        let can = "You can view, copy, sort and filter, but not edit or save."
+        let can = String(localized: "You can view, copy, sort and filter, but not edit or save.", bundle: AppResources.bundle)
         switch license.status {
-        case .trialAvailable: return "Reader mode. \(can) Start your free 14-day trial to edit."
-        case .expired: return "Reader mode: your free trial has ended. \(can)"
-        default: return "Reader mode. \(can)"
+        case .trialAvailable: return String(localized: "Reader mode. \(can) Start your free 14-day trial to edit.", bundle: AppResources.bundle)
+        case .expired: return String(localized: "Reader mode: your free trial has ended. \(can)", bundle: AppResources.bundle)
+        default: return String(localized: "Reader mode. \(can)", bundle: AppResources.bundle)
         }
     }
 }
@@ -49,7 +49,7 @@ struct TrialBadge: View {
                 .buttonStyle(.borderless)
                 .font(.system(size: 11))
                 .foregroundStyle(Color.accentColor)
-                .tip("Unlock SimpleSpread to keep editing after the trial")
+                .tip(String(localized: "Unlock SimpleSpread to keep editing after the trial", bundle: AppResources.bundle))
                 .accessibilityIdentifier("trialBadge")
         }
     }
@@ -58,8 +58,8 @@ struct TrialBadge: View {
         switch license.status {
         case .trial:
             let days = license.trialDaysLeft()
-            return days == 1 ? "Free trial: last day" : "Free trial: \(days) days left"
-        case .trialAvailable: return "Start Free Trial"
+            return days == 1 ? String(localized: "Free trial: last day", bundle: AppResources.bundle) : String(localized: "Free trial: \(days) days left", bundle: AppResources.bundle)
+        case .trialAvailable: return String(localized: "Start Free Trial", bundle: AppResources.bundle)
         default: return nil
         }
     }
@@ -91,12 +91,12 @@ struct UnlockView: View {
             }
 
             VStack(alignment: .leading, spacing: 12) {
-                point("checkmark.circle", "Everything works for 14 days",
-                      "Formulas, charts, pivot tables, and saving to Excel files. No account needed.")
-                point("book", "Then SimpleSpread becomes a reader",
-                      "You can still open, view, copy, sort and filter spreadsheets, but not edit or save them.")
-                point("lock.open", "Unlock once for \(price)",
-                      "Edit and save for good. One purchase covers SimpleSpread on Mac and iPad. No subscription.")
+                point("checkmark.circle", String(localized: "Everything works for 14 days", bundle: AppResources.bundle),
+                      String(localized: "Formulas, charts, pivot tables, and saving to Excel files. No account needed.", bundle: AppResources.bundle))
+                point("book", String(localized: "Then SimpleSpread becomes a reader", bundle: AppResources.bundle),
+                      String(localized: "You can still open, view, copy, sort and filter spreadsheets, but not edit or save them.", bundle: AppResources.bundle))
+                point("lock.open", String(localized: "Unlock once for \(price)", bundle: AppResources.bundle),
+                      String(localized: "Edit and save for good. One purchase covers SimpleSpread on Mac and iPad. No subscription.", bundle: AppResources.bundle))
             }
 
             if let message = license.message {
@@ -108,12 +108,12 @@ struct UnlockView: View {
 
             VStack(spacing: 10) {
                 if license.status == .trialAvailable {
-                    wideButton("Start 14-Day Free Trial", prominent: true) {
+                    wideButton(String(localized: "Start 14-Day Free Trial", bundle: AppResources.bundle), prominent: true) {
                         Task { await license.startTrial() }
                     }
                     .accessibilityIdentifier("startTrial")
                 }
-                wideButton("Unlock for \(price)", prominent: license.status != .trialAvailable) {
+                wideButton(String(localized: "Unlock for \(price)", bundle: AppResources.bundle), prominent: license.status != .trialAvailable) {
                     Task { await license.purchaseUnlock() }
                 }
                 .accessibilityIdentifier("unlock")
@@ -142,9 +142,9 @@ struct UnlockView: View {
 
     private var title: String {
         switch license.status {
-        case .trialAvailable: "Try SimpleSpread free for 14 days"
-        case .expired: "Your free trial has ended"
-        default: "Unlock SimpleSpread"
+        case .trialAvailable: String(localized: "Try SimpleSpread free for 14 days", bundle: AppResources.bundle)
+        case .expired: String(localized: "Your free trial has ended", bundle: AppResources.bundle)
+        default: String(localized: "Unlock SimpleSpread", bundle: AppResources.bundle)
         }
     }
 
@@ -152,9 +152,9 @@ struct UnlockView: View {
         switch license.status {
         case .trial:
             let days = license.trialDaysLeft()
-            return days == 1 ? "Your free trial ends today." : "\(days) days left in your free trial."
-        case .expired: return "Unlock SimpleSpread to edit and save again."
-        case .checking: return "SimpleSpread couldn’t check your purchase with the App Store. Restore Purchases asks again."
+            return days == 1 ? String(localized: "Your free trial ends today.", bundle: AppResources.bundle) : String(localized: "\(days) days left in your free trial.", bundle: AppResources.bundle)
+        case .expired: return String(localized: "Unlock SimpleSpread to edit and save again.", bundle: AppResources.bundle)
+        case .checking: return String(localized: "SimpleSpread couldn’t check your purchase with the App Store. Restore Purchases asks again.", bundle: AppResources.bundle)
         default: return nil
         }
     }

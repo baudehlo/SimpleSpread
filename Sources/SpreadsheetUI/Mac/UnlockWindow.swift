@@ -21,7 +21,7 @@ enum UnlockPresenter {
         // some Macs and AppKit threw after too many constraint passes.
         hosting.sizingOptions = []
         let window = NSWindow(contentViewController: hosting)
-        window.title = "Unlock SimpleSpread"
+        window.title = String(localized: "Unlock SimpleSpread", bundle: AppResources.bundle)
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.identifier = NSUserInterfaceItemIdentifier("unlock")

@@ -21,7 +21,7 @@ enum Alerts {
             alert.messageText = message
             alert.informativeText = detail
             alert.addButton(withTitle: button)
-            alert.addButton(withTitle: "Cancel")
+            alert.addButton(withTitle: String(localized: "Cancel", bundle: AppResources.bundle))
             return alert.runModal() == .alertFirstButtonReturn
         }
     }

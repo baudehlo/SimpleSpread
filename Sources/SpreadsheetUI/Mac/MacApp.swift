@@ -391,8 +391,8 @@ struct FileCommands: Commands {
     @MainActor private func openRecent(_ entry: RecentEntry) {
         guard let url = RecentFilesManager.shared.urlForOpening(entry) else {
             let alert = NSAlert()
-            alert.messageText = "Can’t open “\(entry.displayName)”"
-            alert.informativeText = "The file may have been moved, renamed, or deleted."
+            alert.messageText = String(localized: "Can’t open “\(entry.displayName)”", bundle: AppResources.bundle)
+            alert.informativeText = String(localized: "The file may have been moved, renamed, or deleted.", bundle: AppResources.bundle)
             alert.runModal()
             return
         }
@@ -413,7 +413,7 @@ struct FileCommands: Commands {
         panel.allowedContentTypes = [.commaSeparatedText, .tabSeparatedText, .plainText]
         guard panel.runModal() == .OK, let url = panel.url else { return }
         BackgroundCSV.importSheet(into: document, from: url, in: NSApp.keyWindow) { error in
-            presentError(error, message: "Could not import CSV")
+            presentError(error, message: String(localized: "Could not import CSV", bundle: AppResources.bundle))
         }
     }
 
@@ -426,7 +426,7 @@ struct FileCommands: Commands {
         panel.nameFieldStringValue = document.activeSheet.name + ".csv"
         guard panel.runModal() == .OK, let url = panel.url else { return }
         BackgroundCSV.exportActiveSheet(of: document, to: url, in: NSApp.keyWindow) { error in
-            presentError(error, message: "Could not export CSV")
+            presentError(error, message: String(localized: "Could not export CSV", bundle: AppResources.bundle))
         }
     }
 

@@ -67,14 +67,14 @@ struct ChartPanel: View {
 
     private func typeSection(_ settings: ChartSettings) -> some View {
         section("Type") {
-            Picker("Type", selection: binding(\.kind, settings, action: "Change Chart Type")) {
+            Picker("Type", selection: binding(\.kind, settings, action: String(localized: "Change Chart Type", bundle: AppResources.bundle))) {
                 ForEach(Self.kinds, id: \.kind) { choice in
                     Label(choice.name, systemImage: choice.symbol).tag(choice.kind)
                 }
             }
             .labelsHidden()
             if ChartSettings.stacks(settings.kind) {
-                Picker("Stacking", selection: binding(\.grouping, settings, action: "Change Chart Stacking")) {
+                Picker("Stacking", selection: binding(\.grouping, settings, action: String(localized: "Change Chart Stacking", bundle: AppResources.bundle))) {
                     Text(settings.kind == .column || settings.kind == .bar ? "Clustered" : "Standard")
                         .tag(SheetChart.Grouping.standard)
                     Text("Stacked").tag(SheetChart.Grouping.stacked)
@@ -124,11 +124,11 @@ struct ChartPanel: View {
                     switch choice {
                     case .automatic: s.title = .automatic
                     case .none: s.title = .none
-                    case .custom: s.title = .text(chart.title ?? "Chart Title")
+                    case .custom: s.title = .text(chart.title ?? String(localized: "Chart Title", bundle: AppResources.bundle))
                     }
-                    document.updateChart(chart.id, to: s, actionName: "Change Chart Title")
+                    document.updateChart(chart.id, to: s, actionName: String(localized: "Change Chart Title", bundle: AppResources.bundle))
                 })) {
-                Text("Automatic").tag(TitleChoice.automatic)
+                Text(AppResources.bundle.localizedString(forKey: "Automatic Title", value: "Automatic", table: nil)).tag(TitleChoice.automatic)
                 Text("None").tag(TitleChoice.none)
                 Text("Custom").tag(TitleChoice.custom)
             }.labelsHidden() }
@@ -136,14 +136,14 @@ struct ChartPanel: View {
                 CommitField(placeholder: "Chart Title", value: text) { newText in
                     var s = settings
                     s.title = newText.isEmpty ? .automatic : .text(newText)
-                    document.updateChart(chart.id, to: s, actionName: "Change Chart Title")
+                    document.updateChart(chart.id, to: s, actionName: String(localized: "Change Chart Title", bundle: AppResources.bundle))
                 }
             }
-            LabeledContent("Legend") { Picker("Legend", selection: binding(\.legend, settings, action: "Change Legend")) {
+            LabeledContent("Legend") { Picker("Legend", selection: binding(\.legend, settings, action: String(localized: "Change Legend", bundle: AppResources.bundle))) {
                 Text("None").tag(SheetChart.LegendPosition?.none)
                 Text("Right").tag(SheetChart.LegendPosition?.some(.right))
-                Text("Bottom").tag(SheetChart.LegendPosition?.some(.bottom))
-                Text("Top").tag(SheetChart.LegendPosition?.some(.top))
+                Text(AppResources.bundle.localizedString(forKey: "Legend Bottom", value: "Bottom", table: nil)).tag(SheetChart.LegendPosition?.some(.bottom))
+                Text(AppResources.bundle.localizedString(forKey: "Legend Top", value: "Top", table: nil)).tag(SheetChart.LegendPosition?.some(.top))
                 Text("Left").tag(SheetChart.LegendPosition?.some(.left))
             }.labelsHidden() }
             if ChartSettings.hasAxes(settings.kind) {
@@ -156,7 +156,7 @@ struct ChartPanel: View {
             Toggle(isOn: Binding(get: { settings.showsDataLabels == true }, set: { on in
                 var s = settings
                 s.showsDataLabels = on
-                document.updateChart(chart.id, to: s, actionName: "Change Data Labels")
+                document.updateChart(chart.id, to: s, actionName: String(localized: "Change Data Labels", bundle: AppResources.bundle))
             })) {
                 Text(settings.showsDataLabels == nil ? "Data labels (some series)" : "Data labels")
             }
@@ -170,7 +170,7 @@ struct ChartPanel: View {
             CommitField(placeholder: "None", value: settings[keyPath: path] ?? "") { text in
                 var s = settings
                 s[keyPath: path] = text.isEmpty ? nil : text
-                document.updateChart(chart.id, to: s, actionName: "Change Axis Title")
+                document.updateChart(chart.id, to: s, actionName: String(localized: "Change Axis Title", bundle: AppResources.bundle))
             }
         }
     }
@@ -185,7 +185,7 @@ struct ChartPanel: View {
                         guard let rgba = RGBAColor(color) else { return }
                         var s = settings
                         s.series[index].color = .rgb(rgba)
-                        document.updateChart(chart.id, to: s, actionName: "Change Series Color")
+                        document.updateChart(chart.id, to: s, actionName: String(localized: "Change Series Color", bundle: AppResources.bundle))
                     }), supportsOpacity: false) {
                     Text(shown?.name ?? "Series \(index + 1)").lineLimit(1)
                 }
@@ -237,13 +237,13 @@ struct ChartPanel: View {
     }
 
     static let kinds = [
-        KindChoice(kind: .column, name: "Column", symbol: "chart.bar"),
-        KindChoice(kind: .bar, name: "Bar", symbol: "chart.bar.doc.horizontal"),
-        KindChoice(kind: .line, name: "Line", symbol: "chart.xyaxis.line"),
-        KindChoice(kind: .area, name: "Area", symbol: "chart.line.uptrend.xyaxis"),
-        KindChoice(kind: .pie, name: "Pie", symbol: "chart.pie"),
-        KindChoice(kind: .doughnut, name: "Doughnut", symbol: "circle.circle"),
-        KindChoice(kind: .scatter, name: "Scatter", symbol: "chart.dots.scatter"),
+        KindChoice(kind: .column, name: "Column Chart", symbol: "chart.bar"),
+        KindChoice(kind: .bar, name: "Bar Chart", symbol: "chart.bar.doc.horizontal"),
+        KindChoice(kind: .line, name: "Line Chart", symbol: "chart.xyaxis.line"),
+        KindChoice(kind: .area, name: "Area Chart", symbol: "chart.line.uptrend.xyaxis"),
+        KindChoice(kind: .pie, name: "Pie Chart", symbol: "chart.pie"),
+        KindChoice(kind: .doughnut, name: "Doughnut Chart", symbol: "circle.circle"),
+        KindChoice(kind: .scatter, name: "Scatter Chart", symbol: "chart.dots.scatter"),
     ]
 }
 

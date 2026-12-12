@@ -119,7 +119,7 @@ public final class DocumentStore: ObservableObject {
         doc.mergeSelection(.mergeAndCenter)
         doc.setVerticalAlignment(.middle)
         doc.applyBorders(.thickOutside)
-        doc.applyStyleToSelection("Fill Color") { $0.fillColor = RGBAColor(red: 0xFF, green: 0xF4, blue: 0xCC) }
+        doc.applyStyleToSelection(String(localized: "Fill Color", bundle: AppResources.bundle)) { $0.fillColor = RGBAColor(red: 0xFF, green: 0xF4, blue: 0xCC) }
         let fruits = ["Apple", "Pear", "Fig", "Plum"]
         put("A12", "Fruit"); put("B12", "Qty")
         for row in 13...70 {
